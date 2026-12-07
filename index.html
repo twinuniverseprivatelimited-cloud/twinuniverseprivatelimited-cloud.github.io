@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+/* Connects this public page to the TwinUniverse Google Apps Script backend (no Google sign-in needed). */
+(function(){var API='https://script.google.com/macros/s/AKfycbzgZrHjp6tar2eMAAhnuwNflvTHAIfHNi-oQueEWxeT-_3GBK5hLrFMbF9H8AS1jnn-/exec';
+function R(ok,fail){return new Proxy({},{get:function(_,n){
+ if(n==='withSuccessHandler')return function(cb){return R(cb,fail)};
+ if(n==='withFailureHandler')return function(cb){return R(ok,cb)};
+ return function(){var a=[].slice.call(arguments);
+  fetch(API,{method:'POST',body:JSON.stringify({fn:n,args:a})}).then(function(r){return r.json()})
+  .then(function(j){if(j&&j.__err){if(fail)fail(new Error(j.__err))}else if(ok)ok(j?j.result:null)})
+  .catch(function(e){if(fail)fail(e)})}}})}
+window.google={script:{run:R(null,null)}};})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Business Health Check | TwinUniverse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0B1F3A; --navy2:#13305A; --ink:#14213D; --muted:#5B6B82; --line:#E3E8F0; --bg:#F4F6FA; --card:#FFFFFF;
+  --teal:#0E9F9A; --teal2:#E6F6F5; --gold:#F2B705;
+  --green:#1E9E5A; --amber:#E0A100; --orange:#E5671F; --red:#D33A3A;
+  --r:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:16px}
+h1,h2,h3,.brandname{font-family:Manrope,Inter,sans-serif}
+button{font:inherit;cursor:pointer}
+.top{background:var(--navy);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+.logo{width:38px;height:38px;flex:none}
+.brandname{font-weight:800;font-size:19px;letter-spacing:.2px}
+.brandsub{font-size:11.5px;opacity:.75;letter-spacing:.4px}
+.top .sp{flex:1}
+.status{font-size:12px;opacity:.85;display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:#9AA7BA}
+.dot.ok{background:#3BD38A}.dot.warn{background:var(--gold)}
+.prog{height:5px;background:#E3E8F0}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .35s}
+.demo{background:#FFF6D6;color:#7A5B00;font-size:13px;text-align:center;padding:6px 10px;display:none}
+main{max-width:980px;margin:0 auto;padding:24px 18px 60px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:0 2px 10px rgba(11,31,58,.06);padding:28px}
+.screen{display:none;animation:fade .3s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* welcome */
+.hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 60%,#1B4F7A 100%);color:#fff;border-radius:22px;padding:42px 34px;position:relative;overflow:hidden}
+.hero h1{font-size:38px;line-height:1.15;margin:0 0 12px}
+.hero p{font-size:18px;opacity:.9;max-width:560px;margin:0 0 26px}
+.hero .orb{position:absolute;right:-60px;top:-60px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(14,159,154,.55),transparent 70%)}
+.hero .orb2{position:absolute;right:90px;bottom:-90px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(242,183,5,.35),transparent 70%)}
+.pills{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 28px}
+.pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);padding:8px 14px;border-radius:999px;font-size:14px}
+.btn{border:0;border-radius:14px;padding:16px 28px;font-weight:700;font-size:17px;background:var(--teal);color:#fff;transition:transform .1s,box-shadow .2s;box-shadow:0 6px 16px rgba(14,159,154,.3)}
+.btn:active{transform:scale(.97)}
+.btn.gold{background:var(--gold);color:var(--navy);box-shadow:0 6px 16px rgba(242,183,5,.35)}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line);box-shadow:none}
+.btn:disabled{opacity:.45;box-shadow:none}
+.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.trust div{background:#fff;border-radius:14px;padding:16px;font-size:14px;color:var(--muted)}
+.trust b{display:block;color:var(--ink);font-size:20px;font-family:Manrope}
+/* question */
+.qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;color:var(--muted);font-size:13.5px;font-weight:600;letter-spacing:.3px;text-transform:uppercase}
+.tag{background:var(--teal2);color:var(--teal);padding:4px 10px;border-radius:999px;font-size:12px}
+.q h2{font-size:28px;line-height:1.25;margin:8px 0 8px}
+.q .sub{color:var(--muted);margin:0 0 24px;font-size:16px}
+.opts{display:grid;gap:12px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt{border:2px solid var(--line);background:#fff;border-radius:14px;padding:16px 18px;text-align:left;display:flex;gap:14px;align-items:center;transition:border-color .15s,background .15s}
+.opt .ic{width:42px;height:42px;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-size:21px;flex:none}
+.opt b{display:block;font-size:16.5px}
+.opt span{color:var(--muted);font-size:13.5px}
+.opt.sel{border-color:var(--teal);background:var(--teal2)}
+.opt.sel .ic{background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:10px 18px;font-weight:600;font-size:15px}
+.chip.sel{border-color:var(--teal);background:var(--teal2);color:var(--teal)}
+.bignum{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:16px;padding:14px 18px}
+.bignum .cur{font-size:30px;font-weight:700;color:var(--muted)}
+.bignum input{border:0;background:transparent;font-size:40px;font-weight:800;font-family:Manrope;color:var(--ink);width:100%;outline:none;min-width:0}
+.bignum .unit{font-size:18px;font-weight:700;color:var(--muted);white-space:nowrap}
+.sliderwrap{padding:10px 4px}
+.sval{font-family:Manrope;font-size:54px;font-weight:800;text-align:center;line-height:1}
+.sval small{font-size:20px;color:var(--muted);font-weight:700}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:12px;border-radius:999px;background:linear-gradient(90deg,var(--green) 0%,var(--amber) 40%,var(--orange) 60%,var(--red) 100%);outline:none;margin:26px 0 8px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;border-radius:50%;background:#fff;border:4px solid var(--navy);box-shadow:0 3px 10px rgba(0,0,0,.2)}
+input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;background:#fff;border:4px solid var(--navy)}
+.ticks{display:flex;justify-content:space-between;color:var(--muted);font-size:12.5px;padding:0 4px}
+.live{margin-top:22px;background:linear-gradient(90deg,#FFF8E1,#FFFDF5);border:1px solid #F7E3A3;border-radius:14px;padding:14px 18px;font-size:15.5px;display:flex;gap:12px;align-items:center}
+.live b{font-family:Manrope;font-size:20px}
+.live.good{background:linear-gradient(90deg,#E8F7EF,#F6FCF9);border-color:#BFE6CF}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:30px}
+.err{color:var(--red);font-size:14px;margin-top:10px;min-height:18px}
+/* form */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label.f{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.inp{width:100%;border:2px solid var(--line);border-radius:12px;padding:14px 16px;font-size:17px;font-family:inherit;outline:none;background:#fff}
+.inp:focus{border-color:var(--teal)}
+.inp.bad{border-color:var(--red)}
+.consent{display:flex;gap:12px;align-items:flex-start;margin-top:18px;font-size:14px;color:var(--muted)}
+.consent input{width:24px;height:24px;flex:none;accent-color:var(--teal);margin-top:1px}
+.lockbox{display:flex;gap:16px;align-items:center;background:var(--teal2);border-radius:14px;padding:16px 18px;margin-bottom:22px}
+.lockbox .big{font-size:30px}
+/* loading */
+.loading{text-align:center;padding:70px 20px}
+.spin{width:70px;height:70px;border-radius:50%;border:7px solid var(--line);border-top-color:var(--teal);animation:sp 0.9s linear infinite;margin:0 auto 24px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.steps{color:var(--muted);font-size:15px;line-height:2}
+/* REPORT */
+.rep{display:grid;gap:18px}
+.rhead{background:var(--navy);color:#fff;border-radius:20px;padding:24px 28px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.rhead h2{margin:0 0 4px;font-size:24px}
+.rhead .meta{font-size:13.5px;opacity:.8;line-height:1.6}
+.rhead .rid{text-align:right;font-size:13px;opacity:.85;line-height:1.6}
+.row3{display:grid;grid-template-columns:1.05fr 1fr;gap:18px}
+.gaugecard{text-align:center}
+.grade{display:inline-block;padding:7px 16px;border-radius:999px;font-weight:800;font-size:15px;color:#fff;margin-top:-6px}
+.verdict{color:var(--muted);font-size:14.5px;margin:12px 6px 0}
+.kpis{display:grid;gap:12px}
+.kpi{border-radius:16px;padding:16px 18px;border:1px solid var(--line);background:#fff;position:relative;overflow:hidden}
+.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c,var(--teal))}
+.kpi .l{font-size:12.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:700}
+.kpi .v{font-family:Manrope;font-size:30px;font-weight:800;margin:4px 0 2px}
+.kpi .s{font-size:13px;color:var(--muted)}
+.kpi.total{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border:0}
+.kpi.total .l,.kpi.total .s{color:rgba(255,255,255,.75)}
+.sec h3{margin:0 0 4px;font-size:19px}
+.sec .h3s{color:var(--muted);font-size:13.5px;margin:0 0 16px}
+.bars .b{display:grid;grid-template-columns:190px 1fr 64px;gap:12px;align-items:center;margin:11px 0;font-size:14.5px}
+.bars .track{height:16px;background:var(--bg);border-radius:999px;overflow:hidden}
+.bars .fill{height:100%;border-radius:999px;width:0;transition:width 1s ease}
+.bars .pct{font-weight:700;text-align:right;font-family:Manrope}
+table.mt{width:100%;border-collapse:collapse;font-size:14.5px}
+table.mt th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);border-bottom:2px solid var(--line);padding:10px 8px}
+table.mt td{border-bottom:1px solid var(--line);padding:12px 8px;vertical-align:top}
+table.mt td.n{text-align:right;font-weight:700;font-family:Manrope;white-space:nowrap}
+table.mt .w{color:var(--muted);font-size:12.5px;margin-top:3px}
+table.mt tr.tot td{border-top:2px solid var(--navy);font-weight:800;background:var(--bg)}
+.typ{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+.typ.c{background:#E7F0FF;color:#2456A6}.typ.a{background:#FFEDE3;color:#B4501A}.typ.e{background:#F1EEFB;color:#6A4BB8}
+.flags{display:grid;gap:14px}
+.flag{border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;grid-template-columns:46px 1fr;gap:14px;background:#fff}
+.flag .no{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;font-family:Manrope;font-size:20px}
+.flag h4{margin:0 0 4px;font-size:17px;font-family:Manrope}
+.flag p{margin:0 0 10px;color:var(--muted);font-size:14.5px}
+.svc{display:inline-flex;gap:6px;align-items:center;background:var(--teal2);color:var(--teal);font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px}
+.plan{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.plan .p{border-radius:16px;padding:16px;background:var(--bg)}
+.plan .p h5{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--navy)}
+.plan ul{margin:0;padding-left:18px;font-size:14px;line-height:1.55}
+.whatif .sval{font-size:40px}
+.wires{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.wires div{background:var(--bg);border-radius:14px;padding:14px;text-align:center}
+.wires b{display:block;font-family:Manrope;font-size:24px;color:var(--green)}
+.bench .b{grid-template-columns:190px 1fr 90px}
+.cta{background:linear-gradient(135deg,#0E9F9A,#0B7F7B);color:#fff;border-radius:20px;padding:26px 28px;display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:center}
+.cta h3{margin:0 0 6px;font-size:22px}
+.cta p{margin:0;opacity:.9;font-size:14.5px}
+.slots{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.slots .chip{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff;padding:8px 14px;font-size:14px}
+.slots .chip.sel{background:#fff;color:var(--teal);border-color:#fff}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.msg{font-size:14px;margin-top:10px;min-height:20px}
+.disc{font-size:12px;color:var(--muted);line-height:1.55}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--navy);color:#fff;padding:12px 20px;border-radius:12px;font-size:14.5px;transition:transform .3s,opacity .3s;opacity:0;z-index:50;max-width:90vw}
+.toast.on{transform:translateX(-50%) translateY(0);opacity:1}
+@media (max-width:720px){
+  .hero{padding:30px 22px}.hero h1{font-size:28px}.hero p{font-size:16px}
+  .q h2{font-size:22px}.card{padding:20px}
+  .grid2,.row3,.plan,.cta,.opts.two,.trust{grid-template-columns:1fr}
+  .bars .b,.bench .b{grid-template-columns:120px 1fr 52px;font-size:13px}
+  .bench .b{grid-template-columns:120px 1fr 72px}
+  .kpi .v{font-size:25px}.sval{font-size:44px}
+  .rhead .rid{text-align:left}
+}
+@media print{
+  .top,.prog,.demo,.noprint{display:none!important}
+  body{background:#fff}.card{box-shadow:none;border:1px solid var(--line)}
+  main{padding:0}.screen{display:none!important}#s-report{display:block!important}
+  .rep>*{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <div><div class="brandname">TwinUniverse</div><div class="brandsub">FINANCE · COMPLIANCE · AUTOMATION</div></div>
+  <div class="sp"></div>
+  <div class="status" id="status"><span class="dot" id="dot"></span><span id="stxt">Connecting…</span></div>
+</div>
+<div class="prog"><i id="bar"></i></div>
+<div class="demo" id="demo">Preview mode: this copy doesn't save leads. The live version, run from your Google Sheet, does.</div>
+
+<main>
+  <!-- WELCOME -->
+  <section class="screen on" id="s-welcome">
+    <div class="hero">
+      <div class="orb"></div><div class="orb2"></div>
+      <div style="position:relative">
+        <div class="pill" style="display:inline-block;margin-bottom:18px">FREE · 2 MINUTES · INSTANT REPORT</div>
+        <h1>How healthy is your<br>business, really?</h1>
+        <p>Answer 10 quick questions. Find out how much cash is stuck in your business, what tax is at risk under 43B(h), and how much GST input credit could be reversed.</p>
+        <div class="pills">
+          <span class="pill">💰 Cash stuck with customers</span>
+          <span class="pill">⚖️ 43B(h) tax risk</span>
+          <span class="pill">🧾 GST input credit (ITC) at risk</span>
+          <span class="pill">📊 MIS &amp; controls</span>
+        </div>
+        <button class="btn gold" onclick="go('about')">Start my health check →</button>
+      </div>
+    </div>
+    <div class="trust">
+      <div><b>10</b>simple questions</div>
+      <div><b>₹ value</b>of every risk, with workings</div>
+      <div><b>Report</b>with a 30/60/90-day action plan</div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="screen" id="s-about">
+    <div class="card q">
+      <div class="qhead"><span>About your business</span><span class="tag">Quick taps</span></div>
+      <h2>Tell us a little about your business</h2>
+      <p class="sub">This tailors the benchmarks and tax rates used in your report.</p>
+      <label class="f">Industry</label>
+      <div class="chips" id="industry"></div>
+      <label class="f" style="margin-top:22px">What do you mainly do?</label>
+      <div class="chips" id="biztype"></div>
+      <label class="f" style="margin-top:22px">Type of entity</label>
+      <div class="chips" id="entity"></div>
+      <label class="f" style="margin-top:22px">Number of employees</label>
+      <div class="chips" id="emp"></div>
+      <div class="err" id="err-about"></div>
+      <div class="nav"><button class="btn ghost" onclick="go('welcome')">← Back</button><button class="btn" onclick="aboutNext()">Continue →</button></div>
+    </div>
+  </section>
+
+  <!-- QUESTION (dynamic) -->
+  <section class="screen" id="s-q"><div class="card q" id="qcard"></div></section>
+
+  <!-- CONTACT -->
+  <section class="screen" id="s-contact">
+    <div class="card">
+      <div class="lockbox"><div class="big">🔓</div><div><b style="font-size:18px">Your report is ready.</b><br><span style="color:var(--muted);font-size:14.5px">Where should we send your full report and action plan?</span></div></div>
+      <div class="grid2">
+        <div><label class="f">Your name *</label><input class="inp" id="c-name" autocomplete="name" placeholder="e.g. Karthik R"></div>
+        <div><label class="f">Company name *</label><input class="inp" id="c-company" autocomplete="organization" placeholder="e.g. Sri Lakshmi Textiles"></div>
+        <div><label class="f">Mobile number *</label><input class="inp" id="c-mobile" inputmode="numeric" maxlength="10" placeholder="10-digit mobile"></div>
+        <div><label class="f">Email *</label><input class="inp" id="c-email" type="email" inputmode="email" autocomplete="email" placeholder="you@company.com"></div>
+        <div><label class="f">City</label><input class="inp" id="c-city" placeholder="Coimbatore"></div>
+        <div><label class="f">PSG batch / department (optional)</label><input class="inp" id="c-batch" placeholder="e.g. 2008 · Mech"></div>
+      </div>
+      <label class="consent"><input type="checkbox" id="c-consent"><span>I agree that TwinUniverse Private Limited may store these details and contact me about my report and its services. My data won't be sold or shared.</span></label>
+      <div class="err" id="err-contact"></div>
+      <div class="nav"><button class="btn ghost" onclick="back()">← Back</button><button class="btn gold" id="btn-submit" onclick="submitLead()">Show my report →</button></div>
+    </div>
+  </section>
+
+  <!-- LOADING -->
+  <section class="screen" id="s-loading"><div class="card loading"><div class="spin"></div><h2 style="margin:0 0 10px">Building your report…</h2><div class="steps" id="lsteps"></div></div></section>
+
+  <!-- REPORT -->
+  <section class="screen" id="s-report"><div class="rep" id="report"></div></section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= CONFIG (the live version overwrites these from Code.gs) ================= */
+var CFG = {
+  benchDays: 45,            // benchmark collection period (days)
+  gstRate: 18,              // typical GST rate on purchases (%)
+  itcInterest: 18,          // interest on ITC reversal (% p.a.)
+  itcMonths: 6,             // assumed months of interest on reversed ITC
+  oppCost: 7,               // opportunity cost if no borrowings (%)
+  purchaseRatio: 0.6,       // purchases as share of turnover (for ITC leakage estimate)
+  mseUnsureShare: 0.15,     // if unsure, MSE purchases assumed as share of turnover
+  taxRates: {"Company":25.17, "LLP / Firm":31.2, "Proprietorship":31.2, "Other":25.17},
+  hotScore: 60, hotImpact: 1000000,
+  contactPhone: "", contactEmail: "", website: "", whatsapp: "", servicesUrl: "",
+  autoEmail: true
+};
+var LIVE = (typeof google !== 'undefined' && google.script && google.script.run);
+
+/* ================= QUESTIONS ================= */
+var INDUSTRIES = ["Manufacturing","Textiles & Apparel","Engineering / Pumps / Motors","Trading & Distribution","IT / SaaS / Startup","Professional Services","Construction & Real Estate","Healthcare","Food & Agri","Other"];
+var BIZTYPES = ["Manufacturer","Service provider","Trader"];
+var ENTITIES = ["Company","LLP / Firm","Proprietorship","Other"];
+var EMPS = ["Below 10","10–19","20 or more"];
+
+var Q = [
+ {id:'turnover', sec:'Cash & working capital', type:'money', unit:'Crore', title:'What is your annual turnover?', sub:'Last financial year. A rough figure is fine.', chips:[1,5,10,25,50,100,250], def:10, min:0.05},
+ {id:'debtorDays', sec:'Cash & working capital', type:'slider', min:0, max:180, step:5, def:60, unit:'days', title:'On average, how many days do your customers take to pay you?', sub:'From invoice date to money in your bank.', ticks:[0,45,90,135,180]},
+ {id:'rate', sec:'Cash & working capital', type:'choice', title:'What interest rate do you pay on loans or overdraft?', sub:'Used to work out what stuck cash costs you each year.', two:true, opts:[
+   {v:0,ic:'🙌',l:'No borrowings',d:'We use a 7% opportunity cost'},{v:9,ic:'🏦',l:'Below 10%',d:'~9% p.a.'},{v:11,ic:'🏦',l:'10–12%',d:'~11% p.a.'},{v:13,ic:'💳',l:'12–14%',d:'~13% p.a.'},{v:16,ic:'⚠️',l:'14–18%',d:'~16% p.a.'},{v:20,ic:'🔥',l:'Above 18%',d:'Private / NBFC funding'}]},
+ {id:'msePurchase', sec:'43B(h) tax risk', type:'money', unit:'Crore', title:'Yearly purchases from micro & small (Udyam-registered) suppliers?', sub:'Goods or services bought from MSME manufacturers or service providers. Traders don\'t count.', chips:[0,0.5,1,2,5,10,25], def:1, min:0, unsure:true},
+ {id:'msePayDays', sec:'43B(h) tax risk', type:'slider', min:0, max:180, step:5, def:60, unit:'days', title:'How many days do you take to pay those suppliers?', sub:'Section 43B(h) allows a deduction only if you pay within 45 days (written agreement) or 15 days (no agreement).', ticks:[0,45,90,135,180], skipIf:function(a){return a.msePurchase===0}},
+ {id:'unpaid180', sec:'GST & ITC', type:'money', unit:'Lakh', title:'Supplier bills (including GST) unpaid for more than 180 days?', sub:'Under Rule 37, input credit on bills unpaid after 180 days must be reversed, with 18% interest.', chips:[0,2,5,10,25,50,100], def:0, min:0},
+ {id:'recon', sec:'GST & ITC', type:'choice', title:'How often do you match your books with GSTR-2B?', sub:'Mismatches are the biggest source of lost input credit.', opts:[
+   {v:'monthly',ic:'✅',l:'Every month, before filing GSTR-3B',d:'Full invoice-level match',s:7},{v:'quarterly',ic:'🗓️',l:'Every quarter',d:'Or only for big suppliers',s:4},{v:'yearly',ic:'📅',l:'Only at year-end / GSTR-9',d:'',s:2},{v:'never',ic:'❓',l:'Not done / not sure',d:'',s:0}]},
+ {id:'compliance', sec:'Statutory compliance', type:'choice', title:'Are your GST, TDS, PF/ESI and ROC filings done on time?', sub:'Think about the last 12 months.', opts:[
+   {v:'always',ic:'🏆',l:'Always on time',d:'No late fees or notices',s:15},{v:'mostly',ic:'👍',l:'Mostly, with 1–2 delays',d:'Small late fees paid',s:10},{v:'often',ic:'⏰',l:'Often late',d:'Regular late fees / interest',s:4},{v:'notsure',ic:'🤷',l:'Not sure',d:'Handled by someone else',s:6}]},
+ {id:'mis', sec:'MIS & decision-making', type:'choice', title:'What financial reports do you see every month?', sub:'MIS = management information: P&L, cash and dues at a glance.', opts:[
+   {v:'full',ic:'📊',l:'Monthly MIS + cash-flow forecast',d:'Within 10 days of month-end',s:15},{v:'mis',ic:'📈',l:'Monthly P&L, no cash forecast',d:'',s:9},{v:'year',ic:'📒',l:'Only year-end accounts',d:'Audit / tax time',s:4},{v:'none',ic:'🚫',l:'Nothing regular',d:'We check the bank balance',s:1}]},
+ {id:'systems', sec:'Technology & controls', type:'choice', title:'How are your accounts and approvals run?', sub:'Pick the closest match.', opts:[
+   {v:'erp',ic:'⚙️',l:'Tally/ERP, approvals, monthly bank reconciliation',d:'Clear roles and checks',s:10},{v:'tally',ic:'💻',l:'Tally/ERP, but mostly manual',d:'Approvals on WhatsApp or verbal',s:6},{v:'excel',ic:'📄',l:'Excel and paper',d:'',s:3},{v:'outsourced',ic:'📦',l:'An accountant updates books periodically',d:'Owner does everything else',s:1}]}
+];
+
+/* ================= STATE ================= */
+var A = {}, P = {}, qi = 0, hist = [], leadId = null, R = null, slot = null;
+function resetAll(){
+  A = {}; P = {industry:null,biztype:null,entity:null,emp:null}; qi = 0; hist = []; leadId = null; R = null; slot = null;
+  Q.forEach(function(q){ A[q.id] = (q.type==='choice') ? null : q.def; });
+  ['c-name','c-company','c-mobile','c-email','c-city','c-batch'].forEach(function(id){var e=document.getElementById(id); e.value=''; e.classList.remove('bad');});
+  document.getElementById('c-consent').checked = false;
+  renderChips('industry',INDUSTRIES,'industry'); renderChips('biztype',BIZTYPES,'biztype'); renderChips('entity',ENTITIES,'entity'); renderChips('emp',EMPS,'emp');
+}
+
+/* ================= HELPERS ================= */
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function inr(n){ n = Math.round(n||0); var neg=n<0; n=Math.abs(n);
+  var s = n>=1e7 ? (n/1e7).toFixed(n>=1e9?0:2)+' Cr' : n>=1e5 ? (n/1e5).toFixed(2)+' L' : n.toLocaleString('en-IN');
+  return (neg?'-':'')+'₹'+s; }
+function inrFull(n){return '₹'+Math.round(n||0).toLocaleString('en-IN')}
+function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},3200)}
+function gradeOf(s){ return s>=80?{g:'Healthy',c:'#1E9E5A',e:'🟢'}: s>=60?{g:'Watch',c:'#E0A100',e:'🟡'}: s>=40?{g:'At Risk',c:'#E5671F',e:'🟠'}:{g:'Critical',c:'#D33A3A',e:'🔴'} }
+function colorPct(p){ return p>=80?'#1E9E5A':p>=60?'#E0A100':p>=40?'#E5671F':'#D33A3A' }
+function setBar(p){ $('bar').style.width = p+'%' }
+function go(name){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on')});
+  $('s-'+name).classList.add('on'); window.scrollTo(0,0);
+  if(name==='welcome') setBar(0); if(name==='about') setBar(4); if(name==='contact') setBar(96); if(name==='report') setBar(100);
+}
+function renderChips(el, list, key){
+  $(el).innerHTML = list.map(function(x){return '<button class="chip'+(P[key]===x?' sel':'')+'" data-v="'+esc(x)+'">'+esc(x)+'</button>'}).join('');
+  $(el).querySelectorAll('.chip').forEach(function(b){ b.onclick=function(){ P[key]=b.getAttribute('data-v'); renderChips(el,list,key); }; });
+}
+function aboutNext(){
+  if(!P.industry||!P.biztype||!P.entity||!P.emp){ $('err-about').textContent='Please pick one option in each row.'; return; }
+  $('err-about').textContent=''; qi=0; hist=[]; showQ();
+}
+
+/* ================= QUESTION RENDERING ================= */
+function visibleIndex(i){ var n=0; for(var k=0;k<=i;k++){ if(!(Q[k].skipIf && Q[k].skipIf(A))) n++; } return n; }
+function totalVisible(){ return Q.filter(function(q){return !(q.skipIf&&q.skipIf(A))}).length }
+function showQ(){
+  var q = Q[qi]; go('q');
+  setBar(6 + Math.round(88*(qi)/Q.length));
+  var h = '<div class="qhead"><span>Question '+visibleIndex(qi)+' of '+totalVisible()+'</span><span class="tag">'+esc(q.sec)+'</span></div>';
+  h += '<h2>'+esc(q.title)+'</h2><p class="sub">'+esc(q.sub)+'</p>';
+  if(q.type==='money'){
+    var val = A[q.id]==='unsure' ? '' : A[q.id];
+    h += '<div class="bignum"><span class="cur">₹</span><input id="qin" inputmode="decimal" value="'+esc(val)+'" placeholder="'+(A[q.id]==='unsure'?'Not sure':'0')+'"><span class="unit">'+q.unit+'</span></div>';
+    h += '<div class="chips">'+q.chips.map(function(c){return '<button class="chip'+(A[q.id]===c?' sel':'')+'" data-c="'+c+'">₹'+c+' '+(q.unit==='Crore'?'Cr':'L')+'</button>'}).join('');
+    if(q.unsure) h += '<button class="chip'+(A[q.id]==='unsure'?' sel':'')+'" data-c="unsure">Not sure</button>';
+    h += '</div><div id="live"></div>';
+  } else if(q.type==='slider'){
+    h += '<div class="sliderwrap"><div class="sval" id="sval">'+A[q.id]+' <small>'+q.unit+'</small></div>';
+    h += '<input type="range" id="qin" min="'+q.min+'" max="'+q.max+'" step="'+q.step+'" value="'+A[q.id]+'">';
+    h += '<div class="ticks">'+q.ticks.map(function(t){return '<span>'+t+'</span>'}).join('')+'</div></div><div id="live"></div>';
+  } else {
+    h += '<div class="opts'+(q.two?' two':'')+'">'+q.opts.map(function(o,i){return '<button class="opt'+(A[q.id]===o.v?' sel':'')+'" data-i="'+i+'"><span class="ic">'+o.ic+'</span><span><b>'+esc(o.l)+'</b>'+(o.d?'<span>'+esc(o.d)+'</span>':'')+'</span></button>'}).join('')+'</div>';
+  }
+  h += '<div class="err" id="qerr"></div><div class="nav"><button class="btn ghost" onclick="back()">← Back</button><button class="btn" id="qnext" onclick="nextQ()">'+(isLastQ()?'Finish →':'Next →')+'</button></div>';
+  $('qcard').innerHTML = h;
+
+  if(q.type==='money'){
+    var inp=$('qin');
+    inp.oninput=function(){ var v=parseFloat(inp.value.replace(/,/g,'')); A[q.id]=isNaN(v)?null:v; markChips(); liveHint(); };
+    $('qcard').querySelectorAll('.chip').forEach(function(b){ b.onclick=function(){ var c=b.getAttribute('data-c'); A[q.id]= c==='unsure'?'unsure':parseFloat(c); inp.value = c==='unsure'?'':c; inp.placeholder = c==='unsure'?'Not sure':'0'; markChips(); liveHint(); }; });
+    function markChips(){ $('qcard').querySelectorAll('.chip').forEach(function(b){ var c=b.getAttribute('data-c'); b.classList.toggle('sel', c==='unsure' ? A[q.id]==='unsure' : parseFloat(c)===A[q.id]); }); }
+  } else if(q.type==='slider'){
+    var s=$('qin'); s.oninput=function(){ A[q.id]=parseInt(s.value,10); $('sval').innerHTML=A[q.id]+' <small>'+q.unit+'</small>'; liveHint(); };
+  } else {
+    $('qcard').querySelectorAll('.opt').forEach(function(b){ b.onclick=function(){ A[q.id]=q.opts[+b.getAttribute('data-i')].v; $('qcard').querySelectorAll('.opt').forEach(function(x){x.classList.remove('sel')}); b.classList.add('sel'); setTimeout(nextQ, 260); }; });
+  }
+  liveHint();
+}
+function isLastQ(){ for(var k=qi+1;k<Q.length;k++){ if(!(Q[k].skipIf&&Q[k].skipIf(A))) return false; } return true; }
+function liveHint(){
+  var el=$('live'); if(!el) return; var q=Q[qi], T=(A.turnover||0)*1e7, html='', good=false;
+  if(q.id==='turnover' && A.turnover>0){ html='📌 That is about <b>'+inr(T/365)+'</b> of sales every day.'; good=true; }
+  if(q.id==='debtorDays'){ var x=Math.max(0,A.debtorDays-CFG.benchDays)*T/365;
+    if(x>0) html='💰 Roughly <b>'+inr(x)+'</b> is locked with customers beyond a '+CFG.benchDays+'-day benchmark.';
+    else { html='✅ Great, you collect within '+CFG.benchDays+' days.'; good=true; } }
+  if(q.id==='msePurchase'){ if(A.msePurchase==='unsure'){ html='ℹ️ No problem. We\'ll estimate it as '+Math.round(CFG.mseUnsureShare*100)+'% of turnover.'; good=true;} else if(A.msePurchase===0){ html='ℹ️ We\'ll skip the 43B(h) question.'; good=true;} }
+  if(q.id==='msePayDays'){ var Pm=mseP(); var d=Pm/365*Math.max(0,A.msePayDays-45);
+    if(d>0) html='⚖️ About <b>'+inr(d)+'</b> of expenses could be disallowed under 43B(h) at year-end.';
+    else { html='✅ Within 45 days, so your deduction is safe.'; good=true; } }
+  if(q.id==='unpaid180'){ var U=(A.unpaid180||0)*1e5, itc=U*CFG.gstRate/(100+CFG.gstRate);
+    if(itc>0) html='🧾 About <b>'+inr(itc)+'</b> of ITC must be reversed, plus 18% interest.'; else if(A.unpaid180===0){ html='✅ No 180-day reversal exposure.'; good=true; } }
+  el.innerHTML = html ? '<div class="live'+(good?' good':'')+'">'+html+'</div>' : '';
+}
+function mseP(){ return A.msePurchase==='unsure' ? (A.turnover||0)*1e7*CFG.mseUnsureShare : (A.msePurchase||0)*1e7 }
+function nextQ(){
+  var q=Q[qi], v=A[q.id];
+  if(v===null || v===undefined || (typeof v==='number' && (isNaN(v) || v<(q.min||0)))){
+    $('qerr').textContent = q.type==='choice' ? 'Please choose an option.' : 'Please enter a valid amount.'; return; }
+  if(q.id==='turnover' && v>100000){ $('qerr').textContent='That looks too high. Enter turnover in crore.'; return; }
+  hist.push(qi);
+  var n=qi+1; while(n<Q.length && Q[n].skipIf && Q[n].skipIf(A)) n++;
+  if(n>=Q.length){ go('contact'); setTimeout(function(){ $('c-name').focus() },300); return; }
+  qi=n; showQ();
+}
+function back(){
+  if($('s-contact').classList.contains('on')){ showQ(); return; }
+  if(hist.length){ qi=hist.pop(); showQ(); } else go('about');
+}
+
+/* ================= SCORING ENGINE ================= */
+function compute(){
+  var T=A.turnover*1e7, bench=CFG.benchDays, D=A.debtorDays;
+  var rate=(A.rate>0?A.rate:CFG.oppCost)/100;
+  var cashStuck=T/365*Math.max(0,D-bench);
+  var interestCost=cashStuck*rate;
+  var Pm=mseP(), Dp = Pm>0 ? A.msePayDays : 0;
+  var dis43=Pm/365*Math.max(0,Dp-45);
+  var taxRate=(CFG.taxRates[P.entity]||25.17)/100;
+  var tax43=dis43*taxRate;
+  var g=CFG.gstRate, U=(A.unpaid180||0)*1e5;
+  var itcRev=U*g/(100+g);
+  var itcInt=itcRev*CFG.itcInterest/100*CFG.itcMonths/12;
+  var leakPct={monthly:0.002,quarterly:0.01,yearly:0.02,never:0.03}[A.recon];
+  var annualITC=T*CFG.purchaseRatio*g/(100+g);
+  var itcLeak=annualITC*leakPct;
+  var cashLocked=cashStuck+itcRev, annualCost=interestCost+tax43+itcInt+itcLeak, total=cashLocked+annualCost;
+
+  // points
+  var pD = D<=30?20: D<=45?17: D<=60?13: D<=90?8: D<=120?4:1;
+  var icPct = T>0? interestCost/T*100 : 0;
+  var pI = cashStuck<=0?10: icPct<0.25?8: icPct<0.5?6: icPct<1?4: icPct<2?2:1;
+  var p43 = Pm<=0?15: Dp<=45?15: Dp<=60?9: Dp<=90?5:2;
+  var uPct = T>0? U/T*100:0;
+  var pU = U<=0?8: uPct<0.5?6: uPct<2?3:1;
+  var pR = optScore('recon');
+  var pC = optScore('compliance'), pM = optScore('mis'), pT = optScore('systems');
+  var secs = [
+    {k:'cash', n:'Cash & working capital', got:pD+pI, max:30},
+    {k:'43b', n:'43B(h) tax risk', got:p43, max:15},
+    {k:'gst', n:'GST & ITC', got:pU+pR, max:15},
+    {k:'comp', n:'Statutory compliance', got:pC, max:15},
+    {k:'mis', n:'MIS & decision-making', got:pM, max:15},
+    {k:'tech', n:'Technology & controls', got:pT, max:10}
+  ];
+  var score = secs.reduce(function(s,x){return s+x.got},0);
+  secs.forEach(function(x){x.pct=Math.round(x.got/x.max*100)});
+
+  // flags
+  var F=[];
+  function sev(gap,money){ return gap + 10*Math.min(1, T>0? money/(0.01*T):0) }
+  if(D>bench) F.push({k:'debt', sev:sev(20-pD+10-pI, cashStuck+interestCost), title:inr(cashStuck)+' of cash locked with customers',
+    text:'Customers take '+D+' days to pay against a '+bench+'-day benchmark. Funding that gap costs about '+inr(interestCost)+' a year in interest. Every 10 days you cut frees about '+inr(T/365*10)+'.',
+    svc:'Receivables Ageing Tracker', act:['Review debtor ageing every week; act on all dues over 60 days','Fix credit terms; print your Udyam no. and the MSMED interest clause on invoices','Use TReDS or the MSEFC route for chronic late payers']});
+  if(A.rate>=13) F.push({k:'loan', sev:sev(6, interestCost*0.3), title:'High borrowing cost ('+A.rate+'%+)',
+    text:'Your interest rate is above what well-documented MSMEs usually pay. A bank-ready file can open up CGTMSE-backed or cheaper limits.',
+    svc:'Loan-Readiness Pack', act:['Credit health check (CIBIL / CMR)','Prepare CMA data and a bank-ready MIS','Compare 2–3 lenders; explore CGTMSE and refinancing']});
+  if(Pm>0 && Dp>45) F.push({k:'43b', sev:sev(15-p43, tax43), title:inr(dis43)+' of expenses at risk under 43B(h)',
+    text:'You pay micro and small suppliers in '+Dp+' days; the law allows at most 45. Dues unpaid at 31 March are disallowed, which means about '+inr(tax43)+' extra tax at '+(taxRate*100).toFixed(2)+'%.'+(A.msePurchase==='unsure'?' (Supplier purchases estimated.)':''),
+    svc:'43B(h) Vendor Compliance Desk', act:['Tag every supplier by Udyam status (micro / small / medium)','Put written terms of 45 days or less in POs; track goods-receipt dates','Monthly 43B(h) tracker plus a March year-end payment sweep']});
+  if(U>0) F.push({k:'itc', sev:sev(8-pU, itcRev+itcInt), title:inr(itcRev)+' of ITC to be reversed (Rule 37)',
+    text:'Bills unpaid beyond 180 days mean ITC must be reversed in GSTR-3B, with about '+inr(itcInt)+' interest at 18%. You can re-claim it once you pay the supplier.',
+    svc:'GST ITC Protection (180-day tracker)', act:['List all bills older than 150 days; plan payments now','Reverse and track in GSTR-3B Table 4(B)(2); re-claim after payment','Automatic 150/170-day alerts in Tally / ERP']});
+  if(A.recon!=='monthly') F.push({k:'recon', sev:sev(7-pR, itcLeak), title:'ITC leakage risk of about '+inr(itcLeak)+' a year',
+    text:'Without a monthly GSTR-2B match, credits from non-filing or wrong-GSTIN suppliers slip through and are lost or questioned in notices.',
+    svc:'ITC Reconciliation Tracker', act:['Monthly invoice-level match before filing GSTR-3B','Take up non-filing suppliers (Rule 37A) with them directly','Set up a reconciliation tool and an exception report']});
+  if(A.compliance!=='always') F.push({k:'comp', sev:sev(15-pC,0), title:'Gaps in statutory filing discipline',
+    text:'Late GST, TDS, PF/ESI or ROC filings bring late fees, interest and notices, and they weaken your file with banks and investors.',
+    svc:'Statutory Compliance Desk', act:['A compliance calendar with one owner per return','A monthly compliance status report','Quarterly compliance health review']});
+  if(A.mis!=='full') F.push({k:'mis', sev:sev(15-pM,0), title:'Decisions made without timely MIS',
+    text:'Without monthly MIS and a cash-flow forecast, cash shortfalls, loss-making products and slow customers show up too late.',
+    svc:'Virtual CFO & MIS', act:['Monthly close within 10 days','A rolling 13-week cash-flow forecast','Product / customer profitability and budget vs actual']});
+  if(A.systems!=='erp') F.push({k:'tech', sev:sev(10-pT,0), title:'Manual processes and weak controls',
+    text:'Manual entries and verbal approvals slow month-end, hide errors and raise fraud risk as you grow.',
+    svc:'Tally / ERP Automation & Controls', act:['Map approval and bank-reconciliation steps','Automate invoice capture and data uploads','Owner dashboard on mobile']});
+  F.sort(function(a,b){return b.sev-a.sev});
+  var gr=gradeOf(score);
+  var hot = (score<CFG.hotScore || total>=CFG.hotImpact);
+  return {T:T,bench:bench,D:D,rate:rate*100,cashStuck:cashStuck,interestCost:interestCost,Pm:Pm,Dp:Dp,dis43:dis43,taxRate:taxRate*100,tax43:tax43,U:U,itcRev:itcRev,itcInt:itcInt,leakPct:leakPct,annualITC:annualITC,itcLeak:itcLeak,
+          cashLocked:cashLocked,annualCost:annualCost,total:total,secs:secs,score:score,grade:gr,flags:F,hot:hot};
+}
+function optScore(id){ var q=Q.filter(function(x){return x.id===id})[0]; var o=q.opts.filter(function(x){return x.v===A[id]})[0]; return o?o.s:0 }
+function optLabel(id){ var q=Q.filter(function(x){return x.id===id})[0]; if(!q.opts){return A[id]} var o=q.opts.filter(function(x){return x.v===A[id]})[0]; return o?o.l:'' }
+
+/* ================= SUBMIT ================= */
+function contactData(){ return {name:$('c-name').value.trim(), company:$('c-company').value.trim(), mobile:$('c-mobile').value.replace(/\D/g,''), email:$('c-email').value.trim(), city:$('c-city').value.trim(), batch:$('c-batch').value.trim(), consent:$('c-consent').checked} }
+function submitLead(){
+  var c=contactData(), bad=[];
+  if(c.name.length<2) bad.push('c-name'); if(c.company.length<2) bad.push('c-company');
+  if(!/^[6-9]\d{9}$/.test(c.mobile)) bad.push('c-mobile');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c.email)) bad.push('c-email');
+  ['c-name','c-company','c-mobile','c-email'].forEach(function(id){$(id).classList.toggle('bad', bad.indexOf(id)>-1)});
+  if(bad.length){ $('err-contact').textContent='Please check the highlighted fields (10-digit mobile, valid email).'; return; }
+  if(!c.consent){ $('err-contact').textContent='Please tick the consent box to continue.'; return; }
+  $('err-contact').textContent='';
+  R = compute(); R.contact=c;
+  var d=new Date(); leadId='TU-HC-'+String(d.getFullYear()).slice(2)+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2)+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+  R.id=leadId; R.date=d;
+  go('loading'); animateSteps();
+  var payload=buildPayload();
+  saveOrQueue(payload);
+  setTimeout(function(){ renderReport(); go('report'); if(LIVE) deliver(true); }, 2600);
+}
+function animateSteps(){
+  var s=['Checking cash locked with customers…','Testing 43B(h) supplier payments…','Working out GST ITC exposure…','Scoring compliance, MIS and controls…','Preparing your action plan…'], i=0; $('lsteps').innerHTML='';
+  var t=setInterval(function(){ if(i>=s.length){clearInterval(t);return} $('lsteps').innerHTML+='<div>✓ '+s[i++]+'</div>'; },480);
+}
+function buildPayload(){
+  var c=R.contact;
+  return {
+    leadId:leadId, name:c.name, company:c.company, mobile:c.mobile, email:c.email, city:c.city, batch:c.batch,
+    industry:P.industry, bizType:P.biztype, entity:P.entity, employees:P.emp,
+    turnoverCr:A.turnover, debtorDays:A.debtorDays, interestRate:optLabel('rate'),
+    msePurchaseCr:(A.msePurchase==='unsure'?'Not sure (est. '+(R.Pm/1e7).toFixed(2)+')':A.msePurchase), msePayDays:(R.Pm>0?A.msePayDays:'NA'),
+    unpaid180L:A.unpaid180, recon:optLabel('recon'), compliance:optLabel('compliance'), mis:optLabel('mis'), systems:optLabel('systems'),
+    score:R.score, grade:R.grade.g,
+    secCash:R.secs[0].pct, sec43b:R.secs[1].pct, secGst:R.secs[2].pct, secComp:R.secs[3].pct, secMis:R.secs[4].pct, secTech:R.secs[5].pct,
+    cashStuck:Math.round(R.cashStuck), interestCost:Math.round(R.interestCost), dis43:Math.round(R.dis43), tax43:Math.round(R.tax43),
+    itcRev:Math.round(R.itcRev), itcInt:Math.round(R.itcInt), itcLeak:Math.round(R.itcLeak),
+    cashLocked:Math.round(R.cashLocked), annualCost:Math.round(R.annualCost), total:Math.round(R.total),
+    hot:R.hot?'YES':'NO', flag1:(R.flags[0]||{}).svc||'', flag2:(R.flags[1]||{}).svc||'', flag3:(R.flags[2]||{}).svc||'',
+    consent:c.consent?'YES':'NO', device:(navigator.userAgent.match(/iPad|Android|iPhone|Windows|Mac/)||['Other'])[0]
+  };
+}
+/* offline-safe queue */
+function getQ(){ try{return JSON.parse(localStorage.getItem('tu_queue')||'[]')}catch(e){return []} }
+function setQ(q){ try{localStorage.setItem('tu_queue',JSON.stringify(q))}catch(e){} updateStatus(); }
+function saveOrQueue(p){
+  if(!LIVE){ return; }
+  google.script.run.withSuccessHandler(function(){ updateStatus(); flushQueue(); })
+    .withFailureHandler(function(){ var q=getQ(); q.push(p); setQ(q); toast('Offline: lead saved on this device and will sync automatically.'); })
+    .saveLead(p);
+}
+function flushQueue(){
+  if(!LIVE) return; var q=getQ(); if(!q.length) return; var p=q[0];
+  google.script.run.withSuccessHandler(function(){ var q2=getQ(); q2.shift(); setQ(q2); if(q2.length) flushQueue(); })
+    .withFailureHandler(function(){ updateStatus(); }).saveLead(p);
+}
+function updateStatus(){
+  var n=getQ().length;
+  if(!LIVE){ $('dot').className='dot warn'; $('stxt').textContent='Preview'; return; }
+  $('dot').className='dot '+(n?'warn':'ok'); $('stxt').textContent = n ? (n+' lead(s) waiting to sync') : 'Connected to tracker';
+}
+
+/* ================= REPORT ================= */
+function gaugeSVG(score,color){
+  var r=90, cx=110, cy=110, a=Math.PI*(1-score/100), x=cx+r*Math.cos(a), y=cy-r*Math.sin(a);
+  var large = 0;
+  return '<svg viewBox="0 0 220 135" width="100%" style="max-width:300px">'+
+    '<path d="M20 110 A90 90 0 0 1 200 110" fill="none" stroke="#E3E8F0" stroke-width="18" stroke-linecap="round"/>'+
+    '<path id="garc" d="M20 110 A90 90 0 '+large+' 1 '+x.toFixed(1)+' '+y.toFixed(1)+'" fill="none" stroke="'+color+'" stroke-width="18" stroke-linecap="round"/>'+
+    '<text x="110" y="98" text-anchor="middle" font-family="Manrope" font-weight="800" font-size="46" fill="#14213D">'+score+'</text>'+
+    '<text x="110" y="122" text-anchor="middle" font-family="Inter" font-size="13" fill="#5B6B82">out of 100</text></svg>';
+}
+function verdictText(g){
+  return {Healthy:'Strong fundamentals. A few fine-tunings can still release cash and cut tax risk.',
+          Watch:'Generally sound, but there are leaks that will grow as your business grows.',
+          'At Risk':'Significant cash and tax leakage. Acting in the next 90 days will make a visible difference.',
+          Critical:'Urgent attention needed: cash, tax and compliance risks are building up.'}[g];
+}
+function renderReport(){
+  var r=R, c=r.contact, d=r.date, g=r.grade;
+  var ds=d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+  var h='';
+  h+='<div class="rhead"><div><div style="font-size:12px;letter-spacing:.6px;opacity:.7;font-weight:700">BUSINESS HEALTH REPORT</div><h2>'+esc(c.company)+'</h2><div class="meta">Prepared for '+esc(c.name)+(c.city?' · '+esc(c.city):'')+'<br>'+esc(P.industry)+' · '+esc(P.biztype)+' · '+esc(P.entity)+' · Turnover ₹'+A.turnover+' Cr</div></div>'+
+     '<div class="rid">Report no. <b>'+r.id+'</b><br>'+ds+'<br>TwinUniverse Private Limited</div></div>';
+
+  // score + KPIs
+  h+='<div class="row3"><div class="card gaugecard">'+gaugeSVG(r.score,g.c)+'<div class="grade" style="background:'+g.c+'">'+g.e+' '+g.g+'</div><p class="verdict">'+verdictText(g.g)+'</p></div>';
+  h+='<div class="kpis"><div class="kpi" style="--c:#2456A6"><div class="l">Cash locked in business</div><div class="v">'+inr(r.cashLocked)+'</div><div class="s">With customers '+inr(r.cashStuck)+' · ITC blocked '+inr(r.itcRev)+'</div></div>'+
+     '<div class="kpi" style="--c:#E5671F"><div class="l">Avoidable cost this year</div><div class="v">'+inr(r.annualCost)+'</div><div class="s">Interest, 43B(h) tax, ITC interest &amp; leakage</div></div>'+
+     '<div class="kpi total"><div class="l">Total money at stake</div><div class="v">'+inr(r.total)+'</div><div class="s">'+(r.T>0?(r.total/r.T*100).toFixed(1):'0')+'% of your turnover</div></div></div></div>';
+
+  // section scores
+  h+='<div class="card sec"><h3>Scorecard by area</h3><p class="h3s">Each area is scored against good practice for Indian MSMEs. 80%+ is healthy.</p><div class="bars">';
+  r.secs.forEach(function(s){ h+='<div class="b"><span>'+s.n+'</span><div class="track"><div class="fill" data-w="'+s.pct+'" style="background:'+colorPct(s.pct)+'"></div></div><span class="pct" style="color:'+colorPct(s.pct)+'">'+s.pct+'%</span></div>'; });
+  h+='</div></div>';
+
+  // money table
+  h+='<div class="card sec"><h3>Where the money is leaking</h3><p class="h3s">Every figure is worked from your answers. <span class="typ c">Cash</span> money tied up, <span class="typ a">Cost</span> lost this year, <span class="typ e">Estimate</span> indicative.</p>';
+  h+='<table class="mt"><tr><th>Item</th><th style="text-align:right">Amount</th></tr>';
+  h+=row('Cash locked with customers','c', r.cashStuck, 'Turnover ₹'+A.turnover+' Cr ÷ 365 × ('+r.D+' − '+r.bench+') extra days');
+  h+=row('Interest cost of that locked cash','a', r.interestCost, inr(r.cashStuck)+' × '+(A.rate>0?A.rate:CFG.oppCost)+'%'+(A.rate>0?' borrowing rate':' opportunity cost'));
+  h+=row('43B(h): expense disallowed at year-end','c', r.dis43, r.Pm>0? 'MSE purchases '+inr(r.Pm)+' ÷ 365 × ('+r.Dp+' − 45) days beyond the limit (deduction moves to the year you pay)':'No micro / small supplier purchases');
+  h+=row('43B(h): extra tax this year','a', r.tax43, inr(r.dis43)+' × '+r.taxRate.toFixed(2)+'% tax rate ('+esc(P.entity)+')');
+  h+=row('GST ITC to be reversed (Rule 37)','c', r.itcRev, 'Unpaid bills '+inr(r.U)+' × '+CFG.gstRate+'/'+(100+CFG.gstRate)+' (re-claimable after payment)');
+  h+=row('Interest on reversed ITC','a', r.itcInt, inr(r.itcRev)+' × '+CFG.itcInterest+'% × '+CFG.itcMonths+'/12 months');
+  h+=row('ITC leakage from weak reconciliation','e', r.itcLeak, 'Estimated ITC '+inr(r.annualITC)+'/yr × '+(r.leakPct*100).toFixed(1)+'% typical leakage at "'+esc(optLabel('recon'))+'"');
+  h+='<tr class="tot"><td>Total money at stake</td><td class="n">'+inr(r.total)+'</td></tr></table></div>';
+
+  // benchmarks
+  var mx=180;
+  h+='<div class="card sec bench"><h3>You vs benchmark</h3><p class="h3s">Shorter bars are better. The grey bar is the benchmark.</p><div class="bars">';
+  h+=bench('Customers pay you in', r.D, r.bench, mx, 'days');
+  if(r.Pm>0) h+=bench('You pay MSE suppliers in', r.Dp, 45, mx, 'days');
+  h+='</div></div>';
+
+  // what-if
+  if(r.D>15){
+    h+='<div class="card sec whatif"><h3>What if you collected faster?</h3><p class="h3s">Drag to set a target collection period.</p>'+
+       '<div class="sval" id="wv">'+Math.max(15,r.D-15)+' <small>days</small></div><input type="range" id="wr" min="15" max="'+r.D+'" step="5" value="'+Math.max(15,r.D-15)+'">'+
+       '<div class="wires"><div><span style="color:var(--muted);font-size:13px">Cash released</span><b id="wc">–</b></div><div><span style="color:var(--muted);font-size:13px">Interest saved / year</span><b id="wi">–</b></div></div></div>';
+  }
+
+  // flags
+  var top=r.flags.slice(0,3);
+  h+='<div class="card sec"><h3>Top '+(top.length||'')+' priorities</h3><p class="h3s">Ranked by money at stake and gap from good practice.</p><div class="flags">';
+  if(!top.length) h+='<div class="flag"><div class="no" style="background:#1E9E5A">✓</div><div><h4>No major red flags</h4><p>Your fundamentals are strong. A Virtual CFO review can help you plan growth, funding and tax.</p><span class="svc">★ Virtual CFO & MIS</span></div></div>';
+  top.forEach(function(f,i){ var col=['#D33A3A','#E5671F','#E0A100'][i];
+    h+='<div class="flag"><div class="no" style="background:'+col+'">'+(i+1)+'</div><div><h4>'+esc(f.title)+'</h4><p>'+esc(f.text)+'</p><span class="svc">★ How we help: '+esc(f.svc)+'</span></div></div>'; });
+  h+='</div></div>';
+
+  // plan
+  if(top.length){
+    h+='<div class="card sec"><h3>Your 30 / 60 / 90-day action plan</h3><p class="h3s">Practical steps, in order.</p><div class="plan">';
+    ['Days 1–30 · Quick wins','Days 31–60 · Fix the process','Days 61–90 · Automate & sustain'].forEach(function(t,k){
+      h+='<div class="p"><h5>'+t+'</h5><ul>'+top.map(function(f){return '<li>'+esc(f.act[k])+'</li>'}).join('')+'</ul></div>'; });
+    h+='</div></div>';
+  }
+
+  // CTA
+  h+='<div class="cta noprint"><div><h3>Book your free 30-minute review</h3><p>A TwinUniverse expert will go through this report with you and show where to start.</p>'+
+     '<div class="slots" id="slots">'+['At the stall today','This week','Next week','Call me first'].map(function(s){return '<button class="chip">'+s+'</button>'}).join('')+'</div></div>'+
+     '<div><button class="btn gold" style="width:100%" id="btn-book" onclick="book()">Yes, book my review</button><div class="msg" id="bookmsg"></div></div></div>';
+
+  h+='<div class="card noprint"><div class="actions"><button class="btn" onclick="deliver(false)">✉️ Email &amp; WhatsApp my PDF</button><button class="btn ghost" onclick="downloadPdf()">⬇️ Download PDF</button>'+(CFG.whatsapp?'<a class="btn ghost" style="text-decoration:none" target="_blank" href="https://wa.me/'+CFG.whatsapp.replace(/\D/g,'')+'?text='+encodeURIComponent('Hi TwinUniverse, please share my Business Health Report '+R.id+' ('+R.contact.company+').')+'">💬 Chat on WhatsApp</a>':'')+'<button class="btn ghost" onclick="newCheck()">↺ Start a new check</button></div><div class="msg" id="emailmsg"></div></div>';
+
+  h+='<div class="disc">This is an indicative self-assessment based on the answers given. It is not an audit, attestation, tax opinion or professional advice. Figures use simplified assumptions: a '+r.bench+'-day collection benchmark, '+CFG.gstRate+'% GST, '+CFG.itcMonths+' months of interest on reversed ITC, and standard tax rates. Laws referred to: Section 43B(h) of the Income-tax Act, Section 15 of the MSMED Act, and Section 16(2) of the CGST Act read with Rule 37. Check the latest notifications before acting.'+
+     (CFG.contactPhone||CFG.contactEmail? '<br><b>TwinUniverse Private Limited</b>'+(CFG.contactPhone?' · '+esc(CFG.contactPhone):'')+(CFG.contactEmail?' · '+esc(CFG.contactEmail):'')+(CFG.website?' · '+esc(CFG.website):''):'')+'</div>';
+
+  $('report').innerHTML=h;
+  setTimeout(function(){ document.querySelectorAll('.fill').forEach(function(f){ f.style.width=f.getAttribute('data-w')+'%'; }); },80);
+  $('slots').querySelectorAll('.chip').forEach(function(b){ b.onclick=function(){ slot=b.textContent; $('slots').querySelectorAll('.chip').forEach(function(x){x.classList.remove('sel')}); b.classList.add('sel'); }; });
+  var wr=$('wr'); if(wr){ var upd=function(){ var t=+wr.value; $('wv').innerHTML=t+' <small>days</small>'; var rel=r.T/365*Math.max(0,r.D-t); $('wc').textContent=inr(rel); $('wi').textContent=inr(rel*(A.rate>0?A.rate:CFG.oppCost)/100); }; wr.oninput=upd; upd(); }
+  armIdle();
+}
+function row(label,t,amt,work){ var tl={c:'Cash',a:'Cost',e:'Estimate'}[t];
+  return '<tr><td><b>'+label+'</b><span class="typ '+t+'">'+tl+'</span><div class="w">'+work+'</div></td><td class="n">'+inr(amt)+'</td></tr>'; }
+function bench(label,v,b,mx,u){
+  var col = v<=b?'#1E9E5A': v<=b*1.5?'#E0A100':'#D33A3A';
+  return '<div class="b"><span>'+label+'</span><div><div class="track" style="margin-bottom:5px"><div class="fill" data-w="'+Math.min(100,v/mx*100)+'" style="background:'+col+'"></div></div><div class="track" style="height:8px"><div class="fill" data-w="'+Math.min(100,b/mx*100)+'" style="background:#C3CCD9"></div></div></div><span class="pct" style="color:'+col+'">'+v+' vs '+b+'</span></div>';
+}
+function book(){
+  if(!slot){ $('bookmsg').textContent='Please pick a time option above.'; return; }
+  $('btn-book').disabled=true;
+  if(!LIVE){ $('bookmsg').textContent='✓ Booked ('+slot+'). Preview only, nothing was saved.'; return; }
+  google.script.run.withSuccessHandler(function(){ $('bookmsg').textContent='✓ Booked: '+slot+'. Our team will reach you on '+R.contact.mobile+'.'; })
+    .withFailureHandler(function(){ $('btn-book').disabled=false; $('bookmsg').textContent='Could not save right now. Please tell our team at the stall.'; })
+    .updateLead(leadId,{callback:'YES', slot:slot});
+}
+/* ================= PDF REPORT (4 pages, A4) ================= */
+var SUITE = [
+ {id:'tag',    ic:'🏷️', n:'MSME Vendor Tagging',               p:[6000,15000,36000],  u:'yr',    w:'Udyam check and tagging of every supplier',
+  in:'Vendor master (Excel / Tally / ERP)'},
+ {id:'itc180', ic:'⏱️', n:'180-Day Payment & ITC Tracker',      p:[12000,30000,72000], u:'yr',    w:'Supplier-wise priority dues, ITC at risk and interest',
+  in:'Purchase register and payment ledger'},
+ {id:'43b',    ic:'⚖️', n:'43B(h) Disallowance & Tax Effect',   p:[9000,24000,60000],  u:'yr',    w:'Bill-wise 45-day tracker and year-end tax effect',
+  in:'Purchase bills with goods-receipt (GRN) dates'},
+ {id:'recon',  ic:'🔁', n:'ITC Recon: Books · 2B · e-Invoice · EWB', p:[18000,48000,120000], u:'yr', w:'Four-way invoice match with mismatch and missing-invoice lists, updated on every upload',
+  in:'GSTR-2B, e-invoice and e-way bill JSON from the GST portal'},
+ {id:'msefc',  ic:'🏛️', n:'MSEFC Claim Desk',                   p:[15000,25000,40000], u:'claim', w:'Claim with statutory interest, prepared and filed on MSME Samadhaan / ODR',
+  in:'Udyam certificate, invoices, delivery proofs, buyer ledger'},
+ {id:'ageing', ic:'📬', n:'Receivables Ageing Tracker',        p:[12000,30000,72000], u:'yr',    w:'Live ageing in 0–30, 31–45, 46–90 and 90+ day buckets, updated on every upload',
+  in:'Sales register / debtor ledger and receipts'},
+ {id:'msme1',  ic:'📑', n:'MSME-1 Half-Yearly Return',          p:[5000,9000,15000],   u:'yr',    w:'MSME-1 prepared and filed for both half-years (companies only)',
+  in:'Outstanding MSE dues with reasons for delay'},
+ {id:'comp',   ic:'🗂️', n:'Statutory Compliance Desk',          p:[60000,120000,240000], u:'yr',  w:'Every return your business needs, filed on time, plus GST and IT notice replies',
+  in:'Monthly books, sales and purchase data, payroll register'}
+];
+var ENT_FACTOR = {'Company':1, 'LLP / Firm':0.8, 'Proprietorship':0.6, 'Other':0.8};
+var PAYROLL_ADDON = [12000,24000,48000];
+function isCo(){ return P.entity==='Company' }
+function compScope(){
+  var e=P.entity, emp=P.emp, L=[];
+  L.push('GST: GSTR-1, GSTR-3B, annual GSTR-9 / 9C');
+  L.push('TDS / TCS: quarterly returns and Form 16 / 16A');
+  if(e==='Company') L.push('Income-tax: ITR-6, tax audit if applicable, advance tax');
+  else if(e==='LLP / Firm') L.push('Income-tax: ITR-5, tax audit if applicable, advance tax');
+  else if(e==='Proprietorship') L.push('Income-tax: ITR-3, tax audit if applicable, advance tax');
+  else L.push('Income-tax return as applicable to your entity');
+  if(e==='Company') L.push('ROC: AOC-4, MGT-7/7A, ADT-1, DIR-3 KYC, DPT-3, MSME-1');
+  if(e==='LLP / Firm') L.push('LLPs: Form 8 and Form 11 with the ROC');
+  if(emp==='20 or more') L.push('PF and ESI: monthly challans and returns');
+  else if(emp==='10–19') L.push('ESI: monthly contributions and returns');
+  L.push('Professional tax and payroll compliance');
+  L.push('Notice replies and appeals (GST / Income-tax): quoted per case');
+  return L;
+}
+function compPrice(t){ var p=SUITE.filter(function(s){return s.id==='comp'})[0].p[t]*(ENT_FACTOR[P.entity]||1); if(P.emp!=='Below 10') p+=PAYROLL_ADDON[t]; return Math.round(p/1000)*1000; }
+function priceFor(s,t){ return s.id==='comp'? compPrice(t) : s.p[t]; }
+function suiteList(){ return SUITE.filter(function(s){ return s.id!=='msme1' || isCo(); }); }
+var FLAGAPP = {debt:['ageing','msefc'], '43b':['43b','tag'], itc:['itc180'], recon:['recon'], comp:['comp'], loan:[], mis:[], tech:[]};
+function suite(id){ return SUITE.filter(function(s){return s.id===id})[0] }
+function tierIdx(){ var t=A.turnover; return t<=5?0: t<=25?1: t<=100?2:3 }
+function outcome(f){ var r=R; return {
+  debt:'Release up to '+inr(r.cashStuck)+' of cash and save '+inr(r.interestCost)+' a year in interest',
+  '43b':'Protect '+inr(r.tax43)+' of tax this year by paying MSE suppliers within 45 days',
+  itc:'Re-claim '+inr(r.itcRev)+' of ITC and stop '+inr(r.itcInt)+' of interest',
+  recon:'Recover about '+inr(r.itcLeak)+' a year of lost input credit',
+  comp:'Every return filed on time, no late fees, and notices answered within deadlines',
+  loan:'Cheaper, collateral-free credit with a bank-ready file',
+  mis:'Monthly MIS within 10 days and a 13-week cash forecast',
+  tech:'Faster month-end close, fewer errors, owner dashboard on mobile'}[f.k]; }
+function recommended(){
+  var ids=[]; R.flags.slice(0,4).forEach(function(f){ (FLAGAPP[f.k]||[]).forEach(function(id){ if(ids.indexOf(id)<0) ids.push(id); }); });
+  if((ids.indexOf('43b')>-1||ids.indexOf('itc180')>-1) && ids.indexOf('tag')<0) ids.push('tag');
+  if(isCo() && R.Pm>0 && (ids.indexOf('43b')>-1||ids.indexOf('comp')>-1) && ids.indexOf('msme1')<0) ids.push('msme1');
+  return ids.filter(function(id){ return id!=='msme1' || isCo(); });
+}
+function planPrice(ids){
+  var t=tierIdx(); if(t>=3) return null;
+  var sub=0; ids.forEach(function(id){ var s=suite(id); if(s.u==='yr') sub+=priceFor(s,t); });
+  var n=ids.length, d= n>=7?25: n>=5?15: n>=3?10:0;
+  return {sub:sub, d:d, net:Math.round(sub*(100-d)/100)};
+}
+var PDFCSS = '#pdfroot{position:fixed;left:-12000px;top:0;width:794px}'+
+ '.pg{width:794px;height:1123px;position:relative;overflow:hidden;background:#fff;font-family:Inter,Arial,sans-serif;color:#14213D;margin-bottom:20px}'+
+ '.pg h1,.pg h2,.pg h3,.pg h4,.pg .mf{font-family:Manrope,Inter,Arial,sans-serif}'+
+ '.pg .ph{height:92px;background:#0B1F3A;color:#fff;display:flex;align-items:center;padding:0 46px;gap:14px}'+
+ '.pg .ph .no{font-family:Manrope;font-weight:800;font-size:34px;color:#F2B705}'+
+ '.pg .ph h2{margin:0;font-size:24px}.pg .ph .sub{font-size:12.5px;opacity:.7}'+
+ '.pg .pf{position:absolute;left:46px;right:46px;bottom:22px;display:flex;justify-content:space-between;font-size:10px;color:#8A97AA;border-top:1px solid #E3E8F0;padding-top:8px}'+
+ '.pg .bd{padding:28px 46px}'+
+ '.pg .lbl{font-size:10.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#5B6B82}'+
+ '.pg table{width:100%;border-collapse:collapse}';
+function pdfLogo(sz){ return sz<40?'<div class="mf" style="font-weight:800;font-size:14px;color:#0B1F3A">TwinUniverse</div>':''; }
+function pfoot(n){ return '<div class="pf"><span>TwinUniverse Private Limited · Business Health Report '+R.id+'</span><span>Page '+n+' of 4</span></div>'; }
+function pgHead(no,t,s){ return '<div class="ph"><span class="no">'+no+'</span><div><h2>'+t+'</h2><div class="sub">'+s+'</div></div><div style="flex:1"></div>'+pdfLogo(34)+'</div>'; }
+function buildPdfHTML(){
+  var r=R, c=r.contact, g=r.grade, ds=r.date.toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'});
+  var rec=recommended(), pp=planPrice(rec), t=tierIdx(), tierN=['Starter','Growth','Scale','Enterprise'][t];
+  var h='';
+  /* ---------- PAGE 1 : COVER ---------- */
+  h+='<div class="pg" style="background:linear-gradient(160deg,#0B1F3A 0%,#13305A 55%,#1B4F7A 100%);color:#fff">'+
+   '<div style="position:absolute;right:-140px;top:-140px;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(14,159,154,.55),transparent 70%)"></div>'+
+   '<div style="position:absolute;left:-120px;bottom:120px;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(242,183,5,.28),transparent 70%)"></div>'+
+   '<div style="position:relative;padding:50px 56px 0">'+
+    '<div style="display:flex;align-items:center;gap:12px">'+pdfLogo(46)+'<div><div class="mf" style="font-weight:800;font-size:22px">TwinUniverse</div><div style="font-size:11px;letter-spacing:1.2px;opacity:.75">FINANCE · COMPLIANCE · AUTOMATION</div></div></div>'+
+    '<div style="margin-top:70px;font-size:13px;letter-spacing:2px;font-weight:700;color:#F2B705">BUSINESS HEALTH REPORT</div>'+
+    '<h1 style="font-size:44px;line-height:1.1;margin:10px 0 12px;max-width:640px">'+esc(c.company)+'</h1>'+
+    '<div style="font-size:14px;opacity:.85;line-height:1.7">Prepared for <b>'+esc(c.name)+'</b>'+(c.city?' · '+esc(c.city):'')+'<br>'+esc(P.industry)+' · '+esc(P.biztype)+' · '+esc(P.entity)+' · Turnover ₹'+A.turnover+' Cr<br>'+ds+' · Report '+r.id+'</div>'+
+   '</div>'+
+   '<div style="position:absolute;left:56px;right:56px;top:470px;background:#fff;color:#14213D;border-radius:22px;padding:30px;display:flex;gap:26px;align-items:center;box-shadow:0 20px 50px rgba(0,0,0,.25)">'+
+    '<div style="width:250px;text-align:center">'+gaugeSVG(r.score,g.c)+'<div style="display:inline-block;margin-top:4px;background:'+g.c+';color:#fff;font-weight:800;padding:6px 16px;border-radius:999px;font-size:14px">'+g.g+'</div></div>'+
+    '<div style="flex:1">'+
+     '<div class="lbl">Total money at stake</div><div class="mf" style="font-size:46px;font-weight:800;color:#0B1F3A;line-height:1.1">'+inr(r.total)+'</div>'+
+     '<div style="font-size:13px;color:#5B6B82;margin:4px 0 16px">'+(r.T>0?(r.total/r.T*100).toFixed(1):'0')+'% of your annual turnover</div>'+
+     '<div style="display:flex;gap:12px">'+
+      '<div style="flex:1;background:#EEF4FF;border-radius:14px;padding:12px 14px"><div class="lbl" style="color:#2456A6">Cash locked</div><div class="mf" style="font-size:22px;font-weight:800">'+inr(r.cashLocked)+'</div></div>'+
+      '<div style="flex:1;background:#FFF0E8;border-radius:14px;padding:12px 14px"><div class="lbl" style="color:#B4501A">Avoidable cost / yr</div><div class="mf" style="font-size:22px;font-weight:800">'+inr(r.annualCost)+'</div></div>'+
+     '</div></div></div>'+
+   '<div style="position:absolute;left:56px;right:56px;top:800px">'+
+    '<div style="font-size:13.5px;line-height:1.6;opacity:.92;max-width:620px">'+verdictText(g.g)+'</div>'+
+    '<div style="display:flex;gap:10px;margin-top:26px">'+
+     [['01','Diagnosis'],['02','Your problems, our solutions'],['03','What you need to know'],['04','Your 90-day plan']].map(function(x){return '<div style="flex:1;border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:12px"><div class="mf" style="color:#F2B705;font-weight:800;font-size:18px">'+x[0]+'</div><div style="font-size:12px;margin-top:2px">'+x[1]+'</div></div>'}).join('')+
+    '</div></div>'+
+   '<div style="position:absolute;left:56px;right:56px;bottom:24px;font-size:9.5px;opacity:.6">Indicative self-assessment based on the answers given. Not an audit, attestation or professional opinion.</div>'+
+  '</div>';
+
+  /* ---------- PAGE 2 : DIAGNOSIS ---------- */
+  var bars=r.secs.map(function(s){var col=colorPct(s.pct); return '<tr><td style="padding:7px 0;font-size:13px;width:200px">'+s.n+'</td><td style="padding:7px 10px"><div style="height:14px;background:#EEF1F6;border-radius:99px;overflow:hidden"><div style="height:14px;width:'+Math.max(3,s.pct)+'%;background:'+col+';border-radius:99px"></div></div></td><td class="mf" style="width:52px;text-align:right;font-weight:800;color:'+col+';font-size:14px">'+s.pct+'%</td></tr>'}).join('');
+  var leak=[
+   ['Cash locked with customers','Cash',r.cashStuck,'₹'+A.turnover+' Cr ÷ 365 × ('+r.D+' − '+r.bench+') days'],
+   ['Interest cost of locked cash','Cost',r.interestCost,'× '+(A.rate>0?A.rate:CFG.oppCost)+'% a year'],
+   ['43B(h) expense disallowed','Cash',r.dis43, r.Pm>0?'MSE purchases '+inr(r.Pm)+' ÷ 365 × ('+r.Dp+' − 45) days':'Not applicable'],
+   ['43B(h) extra tax this year','Cost',r.tax43,'× '+r.taxRate.toFixed(2)+'% ('+esc(P.entity)+')'],
+   ['GST ITC to be reversed (Rule 37)','Cash',r.itcRev,'Bills unpaid >180 days '+inr(r.U)+' × '+CFG.gstRate+'/'+(100+CFG.gstRate)],
+   ['Interest on reversed ITC','Cost',r.itcInt,'× 18% × '+CFG.itcMonths+'/12'],
+   ['ITC leakage (estimate)','Est.',r.itcLeak,(r.leakPct*100).toFixed(1)+'% of est. annual ITC '+inr(r.annualITC)]];
+  var mx=Math.max.apply(null,leak.map(function(x){return x[2]}))||1;
+  var tc={Cash:'#2456A6',Cost:'#E5671F','Est.':'#6A4BB8'};
+  h+='<div class="pg">'+pgHead('01','Diagnosis','How your business scores, and where money is leaking')+'<div class="bd">'+
+   '<div style="display:flex;gap:22px">'+
+    '<div style="flex:1.2;border:1px solid #E3E8F0;border-radius:16px;padding:18px 20px"><div class="lbl">Scorecard by area</div><table style="margin-top:6px">'+bars+'</table><div style="font-size:10.5px;color:#8A97AA;margin-top:6px">80%+ healthy · 60–79% watch · 40–59% at risk · below 40% critical</div></div>'+
+    '<div style="flex:.8;border:1px solid #E3E8F0;border-radius:16px;padding:18px 20px"><div class="lbl">You vs benchmark (days)</div>'+
+     benchPdf('Customers pay you in',r.D,r.bench)+(r.Pm>0?benchPdf('You pay MSE suppliers in',r.Dp,45):'')+
+     '<div style="margin-top:14px;background:#F4F6FA;border-radius:12px;padding:12px;font-size:12px;line-height:1.5"><b>Every 10 days</b> faster collection frees <b>'+inr(r.T/365*10)+'</b> of cash.</div></div>'+
+   '</div>'+
+   '<div style="margin-top:22px;border:1px solid #E3E8F0;border-radius:16px;padding:18px 20px"><div class="lbl" style="margin-bottom:8px">Where the money is leaking (with workings)</div><table>'+
+    leak.map(function(x){return '<tr><td style="padding:9px 0;border-bottom:1px solid #EEF1F6;width:265px"><div style="font-weight:700;font-size:13px">'+x[0]+' <span style="font-size:9.5px;font-weight:700;color:'+tc[x[1]]+';background:'+tc[x[1]]+'1A;padding:2px 7px;border-radius:99px">'+x[1]+'</span></div><div style="font-size:10.5px;color:#5B6B82;margin-top:2px">'+x[3]+'</div></td>'+
+      '<td style="padding:9px 12px;border-bottom:1px solid #EEF1F6"><div style="height:10px;width:'+Math.max(1,x[2]/mx*100)+'%;background:'+tc[x[1]]+';border-radius:99px;opacity:.85"></div></td>'+
+      '<td class="mf" style="padding:9px 0;border-bottom:1px solid #EEF1F6;text-align:right;font-weight:800;font-size:14px;width:100px">'+inr(x[2])+'</td></tr>'}).join('')+
+    '<tr><td class="mf" style="padding:12px 0;font-weight:800;font-size:15px">Total money at stake</td><td></td><td class="mf" style="text-align:right;font-weight:800;font-size:17px;color:#0B1F3A">'+inr(r.total)+'</td></tr></table></div>'+
+   '<div style="margin-top:18px;display:flex;gap:14px">'+
+    '<div style="flex:1;background:#EEF4FF;border-radius:14px;padding:14px"><div class="lbl" style="color:#2456A6">Cash locked</div><div class="mf" style="font-size:24px;font-weight:800">'+inr(r.cashLocked)+'</div><div style="font-size:11px;color:#5B6B82">Money tied up that you can release</div></div>'+
+    '<div style="flex:1;background:#FFF0E8;border-radius:14px;padding:14px"><div class="lbl" style="color:#B4501A">Avoidable cost this year</div><div class="mf" style="font-size:24px;font-weight:800">'+inr(r.annualCost)+'</div><div style="font-size:11px;color:#5B6B82">Interest, tax and lost credit</div></div>'+
+    '<div style="flex:1;background:#0B1F3A;color:#fff;border-radius:14px;padding:14px"><div class="lbl" style="color:#F2B705">Health score</div><div class="mf" style="font-size:24px;font-weight:800">'+r.score+' / 100</div><div style="font-size:11px;opacity:.75">'+g.g+'</div></div>'+
+   '</div></div>'+pfoot(2)+'</div>';
+
+  /* ---------- PAGE 3 : PROBLEMS → SOLUTIONS ---------- */
+  var top=r.flags.slice(0,4);
+  var rows = top.length? top.map(function(f,i){
+    var app = (FLAGAPP[f.k]||[])[0], s = app? suite(app):null, pr = s&&t<3? inr(priceFor(s,t))+' / '+s.u : (s?'Custom quote':'Quoted after review');
+    return '<div style="display:flex;align-items:stretch;gap:0;margin-bottom:11px">'+
+     '<div style="flex:1;background:#FFF3EE;border-left:5px solid '+['#D33A3A','#E5671F','#E0A100','#E0A100'][i]+';border-radius:14px;padding:14px 16px">'+
+      '<div class="lbl" style="color:#B4501A">Problem '+(i+1)+'</div><div class="mf" style="font-weight:800;font-size:14.5px;margin:3px 0 4px">'+esc(f.title)+'</div><div style="font-size:11px;color:#5B6B82;line-height:1.45">'+esc(f.text.length>135?f.text.slice(0,132)+'…':f.text)+'</div></div>'+
+     '<div style="width:46px;display:flex;align-items:center;justify-content:center"><div style="width:32px;height:32px;border-radius:50%;background:#0E9F9A;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800">→</div></div>'+
+     '<div style="flex:1.1;background:#E9F7F6;border-left:5px solid #0E9F9A;border-radius:14px;padding:14px 16px">'+
+      '<div class="lbl" style="color:#0B7F7B">Our solution</div><div class="mf" style="font-weight:800;font-size:14.5px;margin:3px 0 4px">'+(s?s.ic+' '+esc(s.n):'★ '+esc(f.svc))+'</div>'+
+      '<div style="font-size:11px;color:#14213D;line-height:1.45">'+(s?esc(s.id==='comp'? 'For your '+P.entity.toLowerCase()+': '+compScope().slice(0,4).map(function(x){return x.split(':')[0]}).join(', ')+' and more': s.w)+'. ':'')+'<b>Result:</b> '+esc(outcome(f))+'</div>'+'</div></div>';
+  }).join('') : '<div style="background:#E8F7EF;border-radius:14px;padding:18px;font-size:13px">No major red flags. A Virtual CFO review can help you plan growth, funding and tax.</div>';
+  h+='<div class="pg">'+pgHead('02','Your problems, our solutions','Each issue we found, matched to the TwinUniverse app that fixes it')+'<div class="bd">'+rows+
+   '<div style="margin-top:8px;border:1px solid #E3E8F0;border-radius:16px;padding:16px 18px"><div style="display:flex;justify-content:space-between;align-items:center"><div class="lbl">The TwinUniverse Suite</div><div style="font-size:10.5px;color:#0B7F7B;font-weight:700">★ = recommended for you</div></div>'+
+    '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">'+suiteList().map(function(s){var on=rec.indexOf(s.id)>-1;
+      return '<div style="width:203px;border-radius:12px;padding:8px 10px;font-size:10.5px;'+(on?'background:#0E9F9A;color:#fff':'background:#F4F6FA;color:#5B6B82')+'"><b style="font-size:11px">'+(on?'★ ':'')+s.ic+' '+esc(s.n)+'</b></div>'}).join('')+'</div>'+
+   '</div>'+
+   '</div>'+pfoot(3)+'</div>';
+
+  /* ---------- PAGE 4 : KNOW / NEED / PLAN / CTA ---------- */
+  var laws=[
+   ['⚖️','Section 43B(h), Income-tax Act','Payments to micro and small suppliers must be made within 15 days, or 45 days with a written agreement. If not, the expense is allowed only in the year you actually pay.'],
+   ['🧾','GST Rule 37 · 180 days','If you don\'t pay a supplier within 180 days of the invoice, the ITC must be reversed in GSTR-3B with 18% interest. You can re-claim it once you pay.'],
+   ['🏛️','MSMED Act, Sections 15–18','A buyer who pays a micro or small supplier late owes compound interest (monthly rests) at 3× the RBI bank rate. The supplier can claim through the MSE Facilitation Council (MSEFC).'],
+   isCo()? ['📑','MSME-1 return (companies)','Companies report dues to micro and small suppliers pending beyond 45 days to the ROC twice a year: by 30 April (Oct–Mar) and 31 October (Apr–Sep).']
+        : ['👥','PF and ESI','ESI generally applies once you have 10 or more employees and PF at 20 or more. Monthly challans and returns are due by the 15th.'],
+   ['🔁','ITC needs supplier filing','ITC is available only when it appears in your GSTR-2B. Matching it to your books every month protects your credit.']];
+  var need=[]; rec.forEach(function(id){ var s=suite(id); if(need.indexOf(s.in)<0) need.push(s.in); });
+  if(!need.length) need=['Last 12 months\' trial balance and ledgers','Bank statements'];
+  need = need.slice(0,6);
+  var plan = top.slice(0,3);
+  h+='<div class="pg">'+pgHead('03','What you need to know','The rules behind your score, and what we need to get started')+'<div class="bd" style="padding-top:22px">'+
+   '<div style="display:flex;flex-wrap:wrap;gap:10px">'+laws.map(function(l){return '<div style="width:345px;border:1px solid #E3E8F0;border-radius:14px;padding:11px 13px"><div class="mf" style="font-weight:800;font-size:12.5px">'+l[0]+' '+l[1]+'</div><div style="font-size:10.5px;color:#5B6B82;line-height:1.45;margin-top:3px">'+l[2]+'</div></div>'}).join('')+
+    '<div style="width:345px;background:#FFF8E1;border-radius:14px;padding:11px 13px;font-size:10px;line-height:1.4"><b class="mf" style="font-size:12.5px">🗂️ Your compliance list ('+esc(P.entity)+', '+esc(P.emp)+' staff)</b>'+compScope().slice(0,6).map(function(x){return '<div>• '+esc(x)+'</div>'}).join('')+'</div>'+
+   '</div>'+
+   '<div style="display:flex;gap:14px;margin-top:16px">'+
+    '<div style="flex:1;border:1px solid #E3E8F0;border-radius:16px;padding:14px 16px"><div class="mf" style="font-size:16px;font-weight:800;color:#0B1F3A">04 · What we need from you</div><div style="font-size:10.5px;color:#5B6B82;margin:2px 0 8px">Any format works: Excel, Tally XML, ERP export or GST portal JSON</div>'+
+     need.map(function(n){return '<div style="display:flex;gap:8px;align-items:flex-start;font-size:11.5px;margin:6px 0"><span style="width:14px;height:14px;border:2px solid #0E9F9A;border-radius:4px;flex:none;margin-top:1px"></span>'+esc(n)+'</div>'}).join('')+
+     '<div style="display:flex;gap:8px;align-items:flex-start;font-size:11.5px;margin:6px 0"><span style="width:14px;height:14px;border:2px solid #0E9F9A;border-radius:4px;flex:none;margin-top:1px"></span>A 30-minute call with your accounts head</div>'+
+     '<div style="font-size:10px;color:#8A97AA;margin-top:6px">We never ask for your GST portal password.</div></div>'+
+    '<div style="flex:1.25;border:1px solid #E3E8F0;border-radius:16px;padding:14px 16px"><div class="mf" style="font-size:16px;font-weight:800;color:#0B1F3A">05 · Your 90-day plan</div>'+
+     (plan.length? [['Days 1–30','Quick wins','#D33A3A'],['Days 31–60','Fix the process','#E5671F'],['Days 61–90','Automate & sustain','#0E9F9A']].map(function(p,k){
+       return '<div style="margin-top:8px;border-left:4px solid '+p[2]+';padding:2px 0 2px 10px"><div style="font-size:11px;font-weight:800">'+p[0]+' · '+p[1]+'</div>'+plan.map(function(f){return '<div style="font-size:10.5px;color:#5B6B82;line-height:1.4">• '+esc(f.act[k])+'</div>'}).join('')+'</div>'}).join('')
+      : '<div style="font-size:11.5px;color:#5B6B82;margin-top:8px">Keep your current discipline. Review quarterly with a Virtual CFO.</div>')+
+    '</div></div>'+
+   '<div style="margin-top:16px;background:linear-gradient(135deg,#0E9F9A,#0B7F7B);color:#fff;border-radius:18px;padding:18px 22px;display:flex;gap:18px;align-items:center">'+
+    '<div style="flex:1"><div class="mf" style="font-size:20px;font-weight:800">Book your free 30-minute review</div><div style="font-size:12px;opacity:.92;margin-top:4px;line-height:1.5">A TwinUniverse expert will go through this report with you, set up your first app and show the money you can release.</div>'+
+     '<div style="font-size:12px;margin-top:8px;font-weight:600">'+[CFG.contactPhone&&('📞 '+esc(CFG.contactPhone)), CFG.whatsapp&&('💬 WhatsApp '+esc(CFG.whatsapp)), CFG.contactEmail&&('✉️ '+esc(CFG.contactEmail)), CFG.website&&('🌐 '+esc(CFG.website))].filter(Boolean).join(' &nbsp;·&nbsp; ')+'</div></div>'+
+    '<div id="pdfqr" style="width:96px;height:96px;background:#fff;border-radius:10px;padding:6px;flex:none'+(CFG.servicesUrl?'':';display:none')+'"></div>'+
+   '</div>'+
+   '<div style="font-size:9px;color:#8A97AA;line-height:1.5;margin-top:10px">This is an indicative self-assessment based on the answers given. It is not an audit, attestation, tax opinion or professional advice. Figures use simplified assumptions (a '+r.bench+'-day collection benchmark, '+CFG.gstRate+'% GST, '+CFG.itcMonths+' months of interest on reversed ITC, standard tax rates). Check the latest notifications before acting. Prices are indicative, exclude GST and are confirmed in a written proposal.</div>'+
+   '</div>'+pfoot(4)+'</div>';
+  return h;
+}
+function benchPdf(l,v,b){ var mx=180, col=v<=b?'#1E9E5A':v<=b*1.5?'#E0A100':'#D33A3A';
+  return '<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;font-size:12px"><span>'+l+'</span><b style="color:'+col+'">'+v+' vs '+b+'</b></div>'+
+   '<div style="height:10px;background:#EEF1F6;border-radius:99px;margin-top:5px"><div style="height:10px;width:'+Math.min(100,v/mx*100)+'%;background:'+col+';border-radius:99px"></div></div>'+
+   '<div style="height:5px;background:#EEF1F6;border-radius:99px;margin-top:3px"><div style="height:5px;width:'+Math.min(100,b/mx*100)+'%;background:#C3CCD9;border-radius:99px"></div></div></div>'; }
+var LIBS = {h2c:'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', jspdf:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', qr:'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'};
+function loadScript(u){ return new Promise(function(res,rej){ var s=document.createElement('script'); s.src=u; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
+var _pdfCache=null;
+function makePdf(){
+  if(_pdfCache && _pdfCache.id===R.id) return Promise.resolve(_pdfCache);
+  var need=[]; if(!window.html2canvas) need.push(loadScript(LIBS.h2c)); if(!(window.jspdf&&window.jspdf.jsPDF)) need.push(loadScript(LIBS.jspdf)); if(CFG.servicesUrl && !window.QRCode) need.push(loadScript(LIBS.qr));
+  return Promise.all(need).then(function(){
+    var root=$('pdfroot'); if(!root){ root=document.createElement('div'); root.id='pdfroot'; document.body.appendChild(root); var st=document.createElement('style'); st.textContent=PDFCSS; document.head.appendChild(st); }
+    root.innerHTML=buildPdfHTML();
+    if(CFG.servicesUrl && window.QRCode){ try{ new QRCode($('pdfqr'),{text:CFG.servicesUrl,width:84,height:84,colorDark:'#0B1F3A',colorLight:'#ffffff'}); }catch(e){} }
+    return (document.fonts&&document.fonts.ready? document.fonts.ready: Promise.resolve()).then(function(){ return new Promise(function(r){setTimeout(r,250)}); });
+  }).then(function(){
+    var pages=[].slice.call(document.querySelectorAll('#pdfroot .pg')), doc=new window.jspdf.jsPDF({unit:'pt',format:'a4',compress:true});
+    var W=doc.internal.pageSize.getWidth(), H=doc.internal.pageSize.getHeight();
+    return pages.reduce(function(p,pg,i){ return p.then(function(){ return window.html2canvas(pg,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false}).then(function(cv){
+      if(i>0) doc.addPage(); doc.addImage(cv.toDataURL('image/jpeg',0.86),'JPEG',0,0,W,H,undefined,'FAST'); }); }); }, Promise.resolve()).then(function(){
+      var b64=doc.output('datauristring').split(',')[1];
+      _pdfCache={id:R.id, doc:doc, b64:b64, name:'TwinUniverse-Health-Report-'+R.id+'.pdf'}; return _pdfCache; });
+  });
+}
+function downloadPdf(){
+  $('emailmsg').textContent='Preparing your PDF…';
+  makePdf().then(function(p){ try{ p.doc.save(p.name); $('emailmsg').textContent='✓ PDF downloaded.'; }catch(e){ $('emailmsg').textContent='Download is blocked here. Use "Email & WhatsApp my PDF".'; } })
+    .catch(function(){ $('emailmsg').textContent='Could not build the PDF on this device. We will email it to you.'; });
+}
+function deliver(auto){
+  if(!LIVE){ $('emailmsg').textContent='Preview only: the live version emails this 4-page PDF to '+R.contact.email+' and sends it on WhatsApp to '+R.contact.mobile+'.'; return; }
+  $('emailmsg').textContent='Preparing your PDF report…';
+  var send=function(b64){
+    $('emailmsg').textContent='Sending to '+R.contact.email+' and WhatsApp '+R.contact.mobile+'…';
+    google.script.run.withSuccessHandler(function(res){
+        if(!res||!res.ok){ $('emailmsg').textContent= auto?'':'Could not send: '+(res&&res.error||''); return; }
+        var m=[]; if(res.email) m.push('emailed to '+R.contact.email); if(res.whatsapp) m.push('sent on WhatsApp');
+        $('emailmsg').textContent = m.length? '✓ Report '+m.join(' and ')+'. Check spam if you don\'t see the email.' : '✓ Report saved. Our team will share it with you shortly.'; })
+      .withFailureHandler(function(){ $('emailmsg').textContent= auto?'':'Could not send right now.'; })
+      .deliverReport(leadId, R.contact.email, R.contact.name, R.contact.mobile, b64||'', emailHTML());
+  };
+  makePdf().then(function(p){ send(p.b64); }).catch(function(){ send(''); });
+}
+function doPrint(){ try{ window.print(); }catch(e){ toast('Printing is blocked here. Use "Email me this report" to get the PDF.'); } }
+function newCheck(){ resetAll(); go('welcome'); }
+var idleT=null;
+function armIdle(){ clearTimeout(idleT); idleT=setTimeout(function(){ if($('s-report').classList.contains('on')) newCheck(); }, 5*60*1000); }
+['click','touchstart','scroll','keydown'].forEach(function(ev){ document.addEventListener(ev,function(){ if(idleT) armIdle(); },{passive:true}); });
+
+/* ================= EMAIL / PDF HTML (table layout, inline styles) ================= */
+function emailHTML(){
+  var r=R, c=r.contact, g=r.grade, ds=r.date.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+  var td='padding:9px 10px;border-bottom:1px solid #E3E8F0;font-size:13px;';
+  var h='<div style="font-family:Arial,Helvetica,sans-serif;color:#14213D;max-width:720px;margin:auto">';
+  h+='<table width="100%" cellpadding="0" cellspacing="0" style="background:#0B1F3A;color:#fff"><tr><td style="padding:20px 22px"><div style="font-size:11px;letter-spacing:1px;opacity:.7">TWINUNIVERSE · BUSINESS HEALTH REPORT</div><div style="font-size:22px;font-weight:bold;margin-top:4px">'+esc(c.company)+'</div><div style="font-size:12px;opacity:.8;margin-top:4px">Prepared for '+esc(c.name)+' · '+esc(P.industry)+' · '+esc(P.entity)+' · Turnover ₹'+A.turnover+' Cr</div></td><td style="padding:20px 22px;text-align:right;font-size:12px;opacity:.85">Report '+r.id+'<br>'+ds+'</td></tr></table>';
+  h+='<table width="100%" cellpadding="0" cellspacing="0" style="margin-top:14px"><tr>'+
+     '<td width="34%" style="background:#F4F6FA;padding:16px;text-align:center"><div style="font-size:44px;font-weight:bold;color:'+g.c+'">'+r.score+'</div><div style="font-size:12px;color:#5B6B82">out of 100</div><div style="display:inline-block;margin-top:8px;background:'+g.c+';color:#fff;padding:5px 12px;border-radius:12px;font-weight:bold;font-size:13px">'+g.g+'</div></td>'+
+     '<td width="2%"></td><td width="64%" style="vertical-align:top">'+
+     kpiE('Cash locked in business',inr(r.cashLocked),'#2456A6')+kpiE('Avoidable cost this year',inr(r.annualCost),'#E5671F')+kpiE('Total money at stake',inr(r.total),'#0B1F3A')+'</td></tr></table>';
+  h+='<div style="font-size:13px;color:#5B6B82;margin:10px 0 0">'+verdictText(g.g)+'</div>';
+  h+='<h3 style="font-size:16px;margin:22px 0 8px">Scorecard by area</h3><table width="100%" cellpadding="0" cellspacing="0">';
+  r.secs.forEach(function(s){ var col=colorPct(s.pct);
+    h+='<tr><td style="'+td+'width:42%">'+s.n+'</td><td style="'+td+'"><table width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:'+col+';height:12px;width:'+Math.max(2,s.pct)+'%"></td><td style="background:#E3E8F0;height:12px"></td></tr></table></td><td style="'+td+'text-align:right;font-weight:bold;color:'+col+';width:12%">'+s.pct+'%</td></tr>'; });
+  h+='</table>';
+  h+='<h3 style="font-size:16px;margin:22px 0 8px">Where the money is leaking</h3><table width="100%" cellpadding="0" cellspacing="0">';
+  [['Cash locked with customers',r.cashStuck,'₹'+A.turnover+' Cr ÷ 365 × ('+r.D+' − '+r.bench+') days'],
+   ['Interest cost of locked cash',r.interestCost,'× '+(A.rate>0?A.rate:CFG.oppCost)+'%'],
+   ['43B(h) expense disallowed',r.dis43, r.Pm>0?'MSE purchases '+inr(r.Pm)+' ÷ 365 × ('+r.Dp+' − 45) days':'Not applicable'],
+   ['43B(h) extra tax this year',r.tax43,'× '+r.taxRate.toFixed(2)+'%'],
+   ['GST ITC to reverse (Rule 37)',r.itcRev,'Unpaid >180 days '+inr(r.U)+' × '+CFG.gstRate+'/'+(100+CFG.gstRate)],
+   ['Interest on reversed ITC',r.itcInt,'× 18% × '+CFG.itcMonths+'/12'],
+   ['ITC leakage (estimate)',r.itcLeak,(r.leakPct*100).toFixed(1)+'% of estimated annual ITC']].forEach(function(x){
+     h+='<tr><td style="'+td+'"><b>'+x[0]+'</b><br><span style="color:#5B6B82;font-size:11.5px">'+x[2]+'</span></td><td style="'+td+'text-align:right;font-weight:bold;white-space:nowrap">'+inr(x[1])+'</td></tr>'; });
+  h+='<tr><td style="'+td+'background:#F4F6FA;font-weight:bold;border-top:2px solid #0B1F3A">Total money at stake</td><td style="'+td+'background:#F4F6FA;text-align:right;font-weight:bold;border-top:2px solid #0B1F3A">'+inr(r.total)+'</td></tr></table>';
+  var top=r.flags.slice(0,3);
+  if(top.length){
+    h+='<h3 style="font-size:16px;margin:22px 0 8px">Top priorities</h3>';
+    top.forEach(function(f,i){ var col=['#D33A3A','#E5671F','#E0A100'][i];
+      h+='<table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:8px;border:1px solid #E3E8F0"><tr><td width="36" style="background:'+col+';color:#fff;text-align:center;font-weight:bold;font-size:18px">'+(i+1)+'</td><td style="padding:10px 12px"><b style="font-size:14px">'+esc(f.title)+'</b><div style="font-size:12.5px;color:#5B6B82;margin:4px 0">'+esc(f.text)+'</div><div style="font-size:12px;color:#0E9F9A;font-weight:bold">How we help: '+esc(f.svc)+'</div></td></tr></table>'; });
+    h+='<h3 style="font-size:16px;margin:22px 0 8px">30 / 60 / 90-day action plan</h3><table width="100%" cellpadding="0" cellspacing="0"><tr>';
+    ['Days 1–30','Days 31–60','Days 61–90'].forEach(function(t,k){ h+='<td width="33%" style="vertical-align:top;background:#F4F6FA;padding:10px;font-size:12.5px;border:3px solid #fff"><b style="color:#0B1F3A">'+t+'</b><ul style="padding-left:16px;margin:6px 0 0">'+top.map(function(f){return '<li style="margin-bottom:4px">'+esc(f.act[k])+'</li>'}).join('')+'</ul></td>'; });
+    h+='</tr></table>';
+  }
+  h+='<div style="background:#0E9F9A;color:#fff;padding:16px 18px;margin-top:20px"><b style="font-size:15px">Book your free 30-minute review</b><div style="font-size:12.5px;margin-top:4px">Reply to this email'+(CFG.contactPhone?' or call '+esc(CFG.contactPhone):'')+' and a TwinUniverse expert will go through this report with you.</div></div>';
+  h+='<p style="font-size:10.5px;color:#5B6B82;line-height:1.5;margin-top:14px">This is an indicative self-assessment based on the answers given. It is not an audit, attestation, tax opinion or professional advice. Figures use simplified assumptions. Laws referred to: Section 43B(h) of the Income-tax Act, the MSMED Act, and Section 16(2) of the CGST Act read with Rule 37. TwinUniverse Private Limited'+(CFG.website?' · '+esc(CFG.website):'')+'</p></div>';
+  return h;
+}
+function kpiE(l,v,col){ return '<table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:6px"><tr><td width="6" style="background:'+col+'"></td><td style="background:#F4F6FA;padding:9px 12px"><div style="font-size:10.5px;color:#5B6B82;letter-spacing:.5px;text-transform:uppercase;font-weight:bold">'+l+'</div><div style="font-size:21px;font-weight:bold">'+v+'</div></td></tr></table>' }
+
+/* ================= INIT ================= */
+resetAll();
+if(LIVE){
+  google.script.run.withSuccessHandler(function(cfg){ if(cfg){ for(var k in cfg){ CFG[k]=cfg[k]; } } updateStatus(); flushQueue(); })
+    .withFailureHandler(function(){ updateStatus(); }).getConfig();
+  setInterval(flushQueue, 30000);
+} else { $('demo').style.display='block'; }
+updateStatus();
+</script>
+</body>
+</html>
