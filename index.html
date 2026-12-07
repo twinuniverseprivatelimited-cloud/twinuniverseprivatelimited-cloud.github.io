@@ -451,28 +451,28 @@ function compute(){
   function sev(gap,money){ return gap + 10*Math.min(1, T>0? money/(0.01*T):0) }
   if(D>bench) F.push({k:'debt', sev:sev(20-pD+10-pI, cashStuck+interestCost), title:inr(cashStuck)+' of cash locked with customers',
     text:'Customers take '+D+' days to pay against a '+bench+'-day benchmark. Funding that gap costs about '+inr(interestCost)+' a year in interest. Every 10 days you cut frees about '+inr(T/365*10)+'.',
-    svc:'Receivables Ageing Tracker', act:['Review debtor ageing every week; act on all dues over 60 days','Fix credit terms; print your Udyam no. and the MSMED interest clause on invoices','Use TReDS or the MSEFC route for chronic late payers']});
+    svc:'Receivables review and collection support', act:['Review debtor ageing every week; act on all dues over 60 days','Fix credit terms; print your Udyam no. and the MSMED interest clause on invoices','Use TReDS or the MSEFC route for chronic late payers']});
   if(A.rate>=13) F.push({k:'loan', sev:sev(6, interestCost*0.3), title:'High borrowing cost ('+A.rate+'%+)',
     text:'Your interest rate is above what well-documented MSMEs usually pay. A bank-ready file can open up CGTMSE-backed or cheaper limits.',
     svc:'Loan-Readiness Pack', act:['Credit health check (CIBIL / CMR)','Prepare CMA data and a bank-ready MIS','Compare 2–3 lenders; explore CGTMSE and refinancing']});
   if(Pm>0 && Dp>45) F.push({k:'43b', sev:sev(15-p43, tax43), title:inr(dis43)+' of expenses at risk under 43B(h)',
     text:'You pay micro and small suppliers in '+Dp+' days; the law allows at most 45. Dues unpaid at 31 March are disallowed, which means about '+inr(tax43)+' extra tax at '+(taxRate*100).toFixed(2)+'%.'+(A.msePurchase==='unsure'?' (Supplier purchases estimated.)':''),
-    svc:'43B(h) Vendor Compliance Desk', act:['Tag every supplier by Udyam status (micro / small / medium)','Put written terms of 45 days or less in POs; track goods-receipt dates','Monthly 43B(h) tracker plus a March year-end payment sweep']});
+    svc:'43B(h) supplier compliance review', act:['Tag every supplier by Udyam status (micro / small / medium)','Put written terms of 45 days or less in POs; track goods-receipt dates','Monthly 43B(h) review plus a March year-end payment sweep']});
   if(U>0) F.push({k:'itc', sev:sev(8-pU, itcRev+itcInt), title:inr(itcRev)+' of ITC to be reversed (Rule 37)',
     text:'Bills unpaid beyond 180 days mean ITC must be reversed in GSTR-3B, with about '+inr(itcInt)+' interest at 18%. You can re-claim it once you pay the supplier.',
-    svc:'GST ITC Protection (180-day tracker)', act:['List all bills older than 150 days; plan payments now','Reverse and track in GSTR-3B Table 4(B)(2); re-claim after payment','Automatic 150/170-day alerts in Tally / ERP']});
+    svc:'GST ITC protection (180-day review)', act:['List all bills older than 150 days; plan payments now','Reverse and track in GSTR-3B Table 4(B)(2); re-claim after payment','Automatic 150/170-day alerts in Tally / ERP']});
   if(A.recon!=='monthly') F.push({k:'recon', sev:sev(7-pR, itcLeak), title:'ITC leakage risk of about '+inr(itcLeak)+' a year',
     text:'Without a monthly GSTR-2B match, credits from non-filing or wrong-GSTIN suppliers slip through and are lost or questioned in notices.',
-    svc:'ITC Reconciliation Tracker', act:['Monthly invoice-level match before filing GSTR-3B','Take up non-filing suppliers (Rule 37A) with them directly','Set up a reconciliation tool and an exception report']});
+    svc:'Monthly GST credit reconciliation', act:['Monthly invoice-level match before filing GSTR-3B','Take up non-filing suppliers (Rule 37A) with them directly','A monthly reconciliation with an exception report']});
   if(A.compliance!=='always') F.push({k:'comp', sev:sev(15-pC,0), title:'Gaps in statutory filing discipline',
     text:'Late GST, TDS, PF/ESI or ROC filings bring late fees, interest and notices, and they weaken your file with banks and investors.',
-    svc:'Statutory Compliance Desk', act:['A compliance calendar with one owner per return','A monthly compliance status report','Quarterly compliance health review']});
+    svc:'Statutory compliance support', act:['A compliance calendar with one owner per return','A monthly compliance status report','Quarterly compliance health review']});
   if(A.mis!=='full') F.push({k:'mis', sev:sev(15-pM,0), title:'Decisions made without timely MIS',
     text:'Without monthly MIS and a cash-flow forecast, cash shortfalls, loss-making products and slow customers show up too late.',
     svc:'Virtual CFO & MIS', act:['Monthly close within 10 days','A rolling 13-week cash-flow forecast','Product / customer profitability and budget vs actual']});
   if(A.systems!=='erp') F.push({k:'tech', sev:sev(10-pT,0), title:'Manual processes and weak controls',
     text:'Manual entries and verbal approvals slow month-end, hide errors and raise fraud risk as you grow.',
-    svc:'Tally / ERP Automation & Controls', act:['Map approval and bank-reconciliation steps','Automate invoice capture and data uploads','Owner dashboard on mobile']});
+    svc:'Tally / ERP process and controls review', act:['Map approval and bank-reconciliation steps','Automate invoice capture and data uploads','Owner dashboard on mobile']});
   F.sort(function(a,b){return b.sev-a.sev});
   var gr=gradeOf(score);
   var hot = (score<CFG.hotScore || total>=CFG.hotImpact);
@@ -539,7 +539,7 @@ function flushQueue(){
 function updateStatus(){
   var n=getQ().length;
   if(!LIVE){ $('dot').className='dot warn'; $('stxt').textContent='Preview'; return; }
-  $('dot').className='dot '+(n?'warn':'ok'); $('stxt').textContent = n ? (n+' lead(s) waiting to sync') : 'Connected to tracker';
+  $('dot').className='dot '+(n?'warn':'ok'); $('stxt').textContent = n ? (n+' lead(s) waiting to sync') : 'Connected';
 }
 
 /* ================= REPORT ================= */
@@ -650,21 +650,21 @@ function book(){
 }
 /* ================= PDF REPORT (4 pages, A4) ================= */
 var SUITE = [
- {id:'tag',    ic:'🏷️', n:'MSME Vendor Tagging',               p:[6000,15000,36000],  u:'yr',    w:'Udyam check and tagging of every supplier',
+ {id:'tag',    ic:'', n:'MSME supplier classification',               p:[6000,15000,36000],  u:'yr',    w:'Udyam status check for every supplier',
   in:'Vendor master (Excel / Tally / ERP)'},
- {id:'itc180', ic:'⏱️', n:'180-Day Payment & ITC Tracker',      p:[12000,30000,72000], u:'yr',    w:'Supplier-wise priority dues, ITC at risk and interest',
+ {id:'itc180', ic:'', n:'180-day supplier payment review',      p:[12000,30000,72000], u:'yr',    w:'Supplier-wise priority dues, ITC at risk and interest',
   in:'Purchase register and payment ledger'},
- {id:'43b',    ic:'⚖️', n:'43B(h) Disallowance & Tax Effect',   p:[9000,24000,60000],  u:'yr',    w:'Bill-wise 45-day tracker and year-end tax effect',
+ {id:'43b',    ic:'', n:'43B(h) review and tax planning',   p:[9000,24000,60000],  u:'yr',    w:'Bill-wise review of 45-day dues and the year-end tax effect',
   in:'Purchase bills with goods-receipt (GRN) dates'},
- {id:'recon',  ic:'🔁', n:'ITC Recon: Books · 2B · e-Invoice · EWB', p:[18000,48000,120000], u:'yr', w:'Four-way invoice match with mismatch and missing-invoice lists, updated on every upload',
+ {id:'recon',  ic:'', n:'Monthly GST credit reconciliation', p:[18000,48000,120000], u:'yr', w:'Invoice-level match of your books with GSTR-2B, e-invoices and e-way bills, with mismatch lists',
   in:'GSTR-2B, e-invoice and e-way bill JSON from the GST portal'},
- {id:'msefc',  ic:'🏛️', n:'MSEFC Claim Desk',                   p:[15000,25000,40000], u:'claim', w:'Claim with statutory interest, prepared and filed on MSME Samadhaan / ODR',
+ {id:'msefc',  ic:'', n:'MSEFC claim filing support',                   p:[15000,25000,40000], u:'claim', w:'Claim with statutory interest, prepared and filed on MSME Samadhaan / ODR',
   in:'Udyam certificate, invoices, delivery proofs, buyer ledger'},
- {id:'ageing', ic:'📬', n:'Receivables Ageing Tracker',        p:[12000,30000,72000], u:'yr',    w:'Live ageing in 0–30, 31–45, 46–90 and 90+ day buckets, updated on every upload',
+ {id:'ageing', ic:'', n:'Receivables review and collection support',        p:[12000,30000,72000], u:'yr',    w:'Monthly ageing in 0–30, 31–45, 46–90 and 90+ day buckets, with a follow-up list',
   in:'Sales register / debtor ledger and receipts'},
- {id:'msme1',  ic:'📑', n:'MSME-1 Half-Yearly Return',          p:[5000,9000,15000],   u:'yr',    w:'MSME-1 prepared and filed for both half-years (companies only)',
+ {id:'msme1',  ic:'', n:'MSME-1 half-yearly return filing',          p:[5000,9000,15000],   u:'yr',    w:'MSME-1 prepared and filed for both half-years (companies only)',
   in:'Outstanding MSE dues with reasons for delay'},
- {id:'comp',   ic:'🗂️', n:'Statutory Compliance Desk',          p:[60000,120000,240000], u:'yr',  w:'Every return your business needs, filed on time, plus GST and IT notice replies',
+ {id:'comp',   ic:'', n:'Statutory compliance support',          p:[60000,120000,240000], u:'yr',  w:'Every return your business needs, filed on time, plus GST and IT notice replies',
   in:'Monthly books, sales and purchase data, payroll register'}
 ];
 var ENT_FACTOR = {'Company':1, 'LLP / Firm':0.8, 'Proprietorship':0.6, 'Other':0.8};
@@ -796,13 +796,13 @@ function buildPdfHTML(){
       '<div class="lbl" style="color:#B4501A">Problem '+(i+1)+'</div><div class="mf" style="font-weight:800;font-size:14.5px;margin:3px 0 4px">'+esc(f.title)+'</div><div style="font-size:11px;color:#5B6B82;line-height:1.45">'+esc(f.text.length>135?f.text.slice(0,132)+'…':f.text)+'</div></div>'+
      '<div style="width:46px;display:flex;align-items:center;justify-content:center"><div style="width:32px;height:32px;border-radius:50%;background:#0E9F9A;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800">→</div></div>'+
      '<div style="flex:1.1;background:#E9F7F6;border-left:5px solid #0E9F9A;border-radius:14px;padding:14px 16px">'+
-      '<div class="lbl" style="color:#0B7F7B">Our solution</div><div class="mf" style="font-weight:800;font-size:14.5px;margin:3px 0 4px">'+(s?s.ic+' '+esc(s.n):'★ '+esc(f.svc))+'</div>'+
+      '<div class="lbl" style="color:#0B7F7B">Our solution</div><div class="mf" style="font-weight:800;font-size:14.5px;margin:3px 0 4px">'+(s?esc(s.n):'★ '+esc(f.svc))+'</div>'+
       '<div style="font-size:11px;color:#14213D;line-height:1.45">'+(s?esc(s.id==='comp'? 'For your '+P.entity.toLowerCase()+': '+compScope().slice(0,4).map(function(x){return x.split(':')[0]}).join(', ')+' and more': s.w)+'. ':'')+'<b>Result:</b> '+esc(outcome(f))+'</div>'+'</div></div>';
   }).join('') : '<div style="background:#E8F7EF;border-radius:14px;padding:18px;font-size:13px">No major red flags. A Virtual CFO review can help you plan growth, funding and tax.</div>';
-  h+='<div class="pg">'+pgHead('02','Your problems, our solutions','Each issue we found, matched to the TwinUniverse app that fixes it')+'<div class="bd">'+rows+
-   '<div style="margin-top:8px;border:1px solid #E3E8F0;border-radius:16px;padding:16px 18px"><div style="display:flex;justify-content:space-between;align-items:center"><div class="lbl">The TwinUniverse Suite</div><div style="font-size:10.5px;color:#0B7F7B;font-weight:700">★ = recommended for you</div></div>'+
+  h+='<div class="pg">'+pgHead('02','Your problems, our solutions','Each issue we found, and how TwinUniverse can help')+'<div class="bd">'+rows+
+   '<div style="margin-top:8px;border:1px solid #E3E8F0;border-radius:16px;padding:16px 18px"><div style="display:flex;justify-content:space-between;align-items:center"><div class="lbl">How TwinUniverse can help</div><div style="font-size:10.5px;color:#0B7F7B;font-weight:700">★ = recommended for you</div></div>'+
     '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">'+suiteList().map(function(s){var on=rec.indexOf(s.id)>-1;
-      return '<div style="width:203px;border-radius:12px;padding:8px 10px;font-size:10.5px;'+(on?'background:#0E9F9A;color:#fff':'background:#F4F6FA;color:#5B6B82')+'"><b style="font-size:11px">'+(on?'★ ':'')+s.ic+' '+esc(s.n)+'</b></div>'}).join('')+'</div>'+
+      return '<div style="width:203px;border-radius:12px;padding:8px 10px;font-size:10.5px;'+(on?'background:#0E9F9A;color:#fff':'background:#F4F6FA;color:#5B6B82')+'"><b style="font-size:11px">'+(on?'★ ':'')+esc(s.n)+'</b></div>'}).join('')+'</div>'+
    '</div>'+
    '</div>'+pfoot(3)+'</div>';
 
