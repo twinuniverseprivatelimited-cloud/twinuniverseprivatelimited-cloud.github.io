@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+/* Connects this public page to the TwinUniverse Google Apps Script backend (no Google sign-in needed). */
+(function(){var API='https://script.google.com/macros/s/AKfycbzgZrHjp6tar2eMAAhnuwNflvTHAIfHNi-oQueEWxeT-_3GBK5hLrFMbF9H8AS1jnn-/exec';
+function R(ok,fail){return new Proxy({},{get:function(_,n){
+ if(n==='withSuccessHandler')return function(cb){return R(cb,fail)};
+ if(n==='withFailureHandler')return function(cb){return R(ok,cb)};
+ return function(){var a=[].slice.call(arguments);
+  fetch(API,{method:'POST',body:JSON.stringify({fn:n,args:a})}).then(function(r){return r.json()})
+  .then(function(j){if(j&&j.__err){if(fail)fail(new Error(j.__err))}else if(ok)ok(j?j.result:null)})
+  .catch(function(e){if(fail)fail(e)})}}})}
+window.google={script:{run:R(null,null)}};})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Services &amp; Plans | TwinUniverse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============ BRAND SETTINGS (change colours / fonts here) ============ */
+:root{
+  --navy:#0B1F3A; --navy2:#13305A; --ink:#14213D; --muted:#5B6B82; --line:#E3E8F0; --bg:#F4F6FA;
+  --teal:#0E9F9A; --teal2:#E6F6F5; --gold:#F2B705; --red:#D33A3A; --green:#1E9E5A;
+  --head:'Manrope'; --body:'Inter';
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body),system-ui,sans-serif}
+h1,h2,h3,h4,.bn{font-family:var(--head),var(--body),sans-serif}
+button{font:inherit;cursor:pointer}
+.top{background:var(--navy);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20}
+.top .sp{flex:1}.bn{font-weight:800;font-size:19px}.bs{font-size:11.5px;opacity:.75;letter-spacing:.4px}
+.cart{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600}
+.cart b{background:var(--gold);color:var(--navy);border-radius:999px;padding:1px 8px;margin-left:6px}
+main{max-width:1100px;margin:0 auto;padding:24px 18px 80px}
+.hero{background:linear-gradient(135deg,var(--navy),var(--navy2) 60%,#1B4F7A);color:#fff;border-radius:22px;padding:38px 34px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-80px;top:-80px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(14,159,154,.5),transparent 70%)}
+.hero h1{font-size:36px;line-height:1.15;margin:0 0 12px;position:relative;z-index:1}
+.hero p{font-size:17px;opacity:.9;max-width:640px;margin:0;position:relative;z-index:1}
+.stats{display:flex;gap:26px;flex-wrap:wrap;margin-top:24px;position:relative;z-index:1}
+.stats div{font-size:13px;opacity:.85}.stats b{display:block;font-size:22px;font-family:var(--head)}
+.step{margin-top:34px}
+.sh{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.sn{width:34px;height:34px;border-radius:10px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-family:var(--head)}
+.sh h2{margin:0;font-size:24px}
+.ss{color:var(--muted);margin:0 0 18px 46px;font-size:15px}
+.probs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.prob{background:#fff;border:2px solid var(--line);border-radius:14px;padding:16px;text-align:left;display:flex;gap:12px;align-items:flex-start;transition:.15s}
+.prob .ic{font-size:24px}.prob b{display:block;font-size:15.5px;margin-bottom:3px}.prob span{font-size:13px;color:var(--muted)}
+.prob.sel{border-color:var(--teal);background:var(--teal2)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.svc{background:#fff;border:2px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;transition:.15s;position:relative}
+.svc.sel{border-color:var(--teal);box-shadow:0 6px 20px rgba(14,159,154,.15)}
+.svc .hd{display:flex;gap:12px;align-items:flex-start;padding-right:70px}
+.svc .ic{width:46px;height:46px;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-size:24px;flex:none}
+.svc.sel .ic{background:var(--teal2)}
+.svc h3{margin:2px 0 4px;font-size:18px}
+.svc .pain{font-size:14px;color:#9B3B1B;background:#FFF1EA;border-radius:10px;padding:8px 10px;margin:12px 0 10px}
+.svc .help{font-size:14px;color:var(--ink);margin:0 0 10px;line-height:1.5}
+.svc details{font-size:13.5px;color:var(--muted);margin-bottom:12px}
+.svc summary{cursor:pointer;font-weight:600;color:var(--navy);padding:4px 0}
+.svc ul{margin:6px 0 8px;padding-left:18px;line-height:1.55}
+.svc .ft{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px dashed var(--line);padding-top:12px}
+.from{font-size:13px;color:var(--muted)}.from b{font-size:18px;color:var(--ink);font-family:var(--head)}
+.add{border:2px solid var(--teal);background:#fff;color:var(--teal);border-radius:12px;padding:9px 16px;font-weight:700}
+.svc.sel .add{background:var(--teal);color:#fff}
+.tagx{position:absolute;top:14px;right:14px;font-size:11px;font-weight:700;background:var(--gold);color:var(--navy);padding:3px 9px;border-radius:999px}
+.card{background:#fff;border-radius:18px;padding:24px;box-shadow:0 2px 10px rgba(11,31,58,.06)}
+.size{display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px}
+label.f{display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font-weight:600;font-size:14px}
+.chip.sel{border-color:var(--teal);background:var(--teal2);color:var(--teal)}
+.tierbox{margin-top:20px;display:flex;align-items:center;gap:14px;background:var(--bg);border-radius:14px;padding:14px 18px}
+.tierbox .t{font-family:var(--head);font-weight:800;font-size:22px}
+.toggles{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.seg{display:inline-flex;background:var(--bg);border-radius:12px;padding:4px}
+.seg button{border:0;background:transparent;padding:9px 16px;border-radius:9px;font-weight:600;font-size:14px;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+table.pl{width:100%;border-collapse:collapse;font-size:14.5px}
+table.pl th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);border-bottom:2px solid var(--line);padding:10px 8px}
+table.pl td{border-bottom:1px solid var(--line);padding:12px 8px}
+table.pl td.n,table.pl th.n{text-align:right;white-space:nowrap;font-family:var(--head);font-weight:700}
+table.pl tr.disc td{color:var(--green)}
+table.pl tr.tot td{border-top:2px solid var(--navy);font-weight:800;font-size:16px;background:var(--bg)}
+.empty{color:var(--muted);text-align:center;padding:26px}
+.note{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.5}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.inp{width:100%;border:2px solid var(--line);border-radius:12px;padding:13px 14px;font-size:16px;font-family:inherit;outline:none}
+.inp:focus{border-color:var(--teal)}.inp.bad{border-color:var(--red)}
+textarea.inp{min-height:80px;resize:vertical}
+.btn{border:0;border-radius:14px;padding:15px 26px;font-weight:700;font-size:16px;background:var(--gold);color:var(--navy);box-shadow:0 6px 16px rgba(242,183,5,.35)}
+.btn:disabled{opacity:.5;box-shadow:none}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--muted);margin:14px 0}
+.consent input{width:22px;height:22px;accent-color:var(--teal);flex:none}
+.err{color:var(--red);font-size:14px;min-height:18px;margin:6px 0}
+.ok{background:#E8F7EF;border:1px solid #BFE6CF;border-radius:14px;padding:18px;font-size:15px}
+.matrix{overflow-x:auto}
+.matrix table{min-width:720px}
+.demo{background:#FFF6D6;color:#7A5B00;font-size:13px;text-align:center;padding:6px 10px;display:none}
+.how{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.how div{background:#fff;border-radius:14px;padding:16px;font-size:13.5px;color:var(--muted)}
+.how b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+.how .k{font-family:var(--head);font-size:24px;font-weight:800;color:var(--teal)}
+@media(max-width:820px){.probs,.grid,.size,.grid2,.how{grid-template-columns:1fr}.hero h1{font-size:27px}.hero{padding:28px 22px}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div><div class="bn" id="brandName">TwinUniverse</div><div class="bs" id="brandTag">FINANCE · COMPLIANCE · AUTOMATION</div></div>
+  <div class="sp"></div>
+  <button class="cart" onclick="document.getElementById('plan').scrollIntoView({behavior:'smooth'})">My plan <b id="cartN">0</b></button>
+</div>
+<div class="demo" id="demo">Preview mode: enquiries are not saved in this copy.</div>
+<main>
+  <section class="hero">
+    <h1>Eight apps that fix MSME cash and compliance leaks</h1>
+    <p>Upload your books in the format you already have (Excel, Tally, ERP or GST portal files) and get live dashboards, detailed workings and ready-to-send outputs. Use it yourself, or let our team run it for you.</p>
+    <div class="stats"><div><b>8</b>separate apps</div><div><b>Excel · Tally · ERP · GST JSON</b>inputs accepted</div><div><b>Self-serve or managed</b>your choice</div></div>
+  </section>
+
+  <div class="how">
+    <div><span class="k">1</span><b>Pick your problems</b>Tick what's troubling you; we suggest the right apps.</div>
+    <div><span class="k">2</span><b>Tell us your size</b>Turnover, invoice volume and GSTINs help us scope the work.</div>
+    <div><span class="k">3</span><b>Upload your data</b>Excel, Tally XML, ERP export or GST portal JSON.</div>
+    <div><span class="k">4</span><b>Get results</b>Live dashboards, detailed workings and summaries, updated every time you upload.</div>
+  </div>
+
+  <section class="step">
+    <div class="sh"><div class="sn">1</div><h2>What's troubling you?</h2></div>
+    <p class="ss">Tick everything that applies. We'll pre-select the apps that solve it.</p>
+    <div class="probs" id="probs"></div>
+  </section>
+
+  <section class="step">
+    <div class="sh"><div class="sn">2</div><h2>How we help: choose your apps</h2></div>
+    <p class="ss">Each app works on its own. Tap "Add" for any combination, and see the inputs and outputs for each.</p>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="step">
+    <div class="sh"><div class="sn">3</div><h2>Size your business</h2></div>
+    <p class="ss">Your plan tier is the highest of turnover, invoices and GSTINs. Entity and staff size set the scope of your compliance desk.</p>
+    <div class="card">
+      <div class="size">
+        <div><label class="f">Annual turnover</label><div class="chips" id="sz-to"></div></div>
+        <div><label class="f">Purchase + sales invoices per month</label><div class="chips" id="sz-tx"></div></div>
+        <div><label class="f">Number of GSTINs</label><div class="chips" id="sz-gs"></div></div>
+        <div><label class="f">Type of entity</label><div class="chips" id="sz-ent"></div></div>
+        <div><label class="f">Number of employees</label><div class="chips" id="sz-emp"></div></div>
+      </div>
+      <div class="tierbox"><span>Your plan tier:</span><span class="t" id="tierName">–</span><span style="color:var(--muted);font-size:14px" id="tierDesc"></span></div>
+    </div>
+  </section>
+
+  <section class="step" id="plan">
+    <div class="sh"><div class="sn">4</div><h2>Your selection</h2></div>
+    <p class="ss">The apps you picked. We'll share a quote after a short call.</p>
+    <div class="card">
+      <div class="toggles">
+        <div class="seg" id="mode"><button data-v="self" class="on">Self-serve app</button><button data-v="managed">Managed by our team</button></div>
+      </div>
+      <div id="planTable"></div>
+      <div class="note" id="planNote"></div>
+    </div>
+  </section>
+
+  <section class="step" id="enq">
+    <div class="sh"><div class="sn">5</div><h2>Get started</h2></div>
+    <p class="ss">Share your details. We'll set up your apps and walk you through your first upload.</p>
+    <div class="card" id="enqCard">
+      <div class="grid2">
+        <div><label class="f">Your name *</label><input class="inp" id="e-name"></div>
+        <div><label class="f">Company *</label><input class="inp" id="e-company"></div>
+        <div><label class="f">Mobile *</label><input class="inp" id="e-mobile" inputmode="numeric" maxlength="10"></div>
+        <div><label class="f">Email *</label><input class="inp" id="e-email" type="email"></div>
+        <div><label class="f">City</label><input class="inp" id="e-city"></div>
+        <div><label class="f">Accounting system</label><input class="inp" id="e-erp" placeholder="TallyPrime / Zoho / SAP / Excel…"></div>
+      </div>
+      <div style="margin-top:14px"><label class="f">Anything specific? (optional)</label><textarea class="inp" id="e-note" placeholder="e.g. ₹40 L stuck with one buyer for 8 months"></textarea></div>
+      <label class="consent"><input type="checkbox" id="e-consent"><span>I agree that TwinUniverse Private Limited may store these details and contact me about these services.</span></label>
+      <div class="err" id="e-err"></div>
+      <button class="btn" id="e-btn" onclick="submitEnq()">Request a quote →</button>
+    </div>
+  </section>
+  <p class="note" style="margin-top:30px">TwinUniverse apps give management and compliance support. They are not an audit or attestation. Statutory filings are prepared for your review and approval. We never ask for your GST portal password: you share GST data through downloaded files or OTP-based authorisation.</p>
+</main>
+
+<script>
+/* ===================== EDITABLE SETTINGS ===================== */
+var BRAND = { name:'TwinUniverse', tagline:'FINANCE · COMPLIANCE · AUTOMATION' };
+var TIERS = [
+  {n:'Starter',    d:'Up to ₹5 Cr · ≤500 invoices/month · 1 GSTIN'},
+  {n:'Growth',     d:'₹5–25 Cr · ≤2,000 invoices/month · up to 3 GSTINs'},
+  {n:'Scale',      d:'₹25–100 Cr · ≤10,000 invoices/month · up to 10 GSTINs'},
+  {n:'Enterprise', d:'Above ₹100 Cr or 10,000+ invoices or 10+ GSTINs'}
+];
+var SIZE = {
+  to:[{l:'Up to ₹5 Cr',t:0},{l:'₹5–25 Cr',t:1},{l:'₹25–100 Cr',t:2},{l:'Above ₹100 Cr',t:3}],
+  tx:[{l:'Up to 500',t:0},{l:'501–2,000',t:1},{l:'2,001–10,000',t:2},{l:'10,000+',t:3}],
+  gs:[{l:'1',t:0},{l:'2–3',t:1},{l:'4–10',t:2},{l:'10+',t:3}]
+};
+var MANAGED_X = 1.6;          // managed service multiplier
+var MONTHLY_PREMIUM = 1.15;   // monthly billing = annual × 1.15 ÷ 12
+var BUNDLE = [{min:7,p:25,l:'Full suite (7+ apps)'},{min:5,p:15,l:'Bundle of 5+ apps'},{min:3,p:10,l:'Bundle of 3+ apps'}];
+// price per year (₹) for Starter / Growth / Scale. Enterprise = custom quote
+var SERVICES = [
+ {id:'tag', ic:'🏷️', n:'MSME Vendor Tagging', pain:'You don\'t know which suppliers are micro or small, so the 45-day rule and MSME-1 can\'t be tracked.',
+  help:'We check every vendor\'s Udyam status and category, tag your vendor master, and keep it fresh every year.',
+  in:['Vendor master (Excel / Tally / ERP)','Udyam numbers, if you have them'], out:['Tagged vendor master (micro / small / medium / not MSME)','Coverage summary and missing-data list','Vendor declaration form template'],
+  price:[6000,15000,36000], unit:'per year'},
+ {id:'itc180', ic:'⏱️', n:'180-Day Payment & ITC Tracker', pain:'Bills unpaid for 180 days force you to reverse ITC and pay 18% interest.',
+  help:'A live supplier-wise list of dues nearing 180 days, ITC at risk, interest on old dues, and a "pay these first" priority list.',
+  in:['Purchase register (Excel / Tally XML / ERP)','Payments and supplier ledgers'], out:['Supplier-wise priority dues dashboard','ITC reversal and re-claim working (Rule 37)','Interest on old dues, ready for GSTR-3B'],
+  price:[12000,30000,72000], unit:'per year', hot:true},
+ {id:'43b', ic:'⚖️', n:'43B(h) Disallowance & Tax Effect', pain:'Late payments to micro and small suppliers are disallowed and raise this year\'s tax.',
+  help:'We track each MSE bill from its acceptance date, show what will be disallowed at 31 March, and the tax you can save by paying in time.',
+  in:['Tagged vendor master','Purchase bills with goods-receipt dates','Payments'], out:['Bill-wise 43B(h) tracker','Year-end disallowance and tax-effect working','Tax audit (Form 3CD) disclosure support'],
+  price:[9000,24000,60000], unit:'per year'},
+ {id:'recon', ic:'🔁', n:'ITC Reconciliation: Books vs 2B vs e-Invoice vs e-Way Bill', pain:'Mismatches block input credit and trigger GST notices.',
+  help:'A four-way match, invoice by invoice, every month: what matches, what\'s missing, which supplier invoices are mismatched, and what you can claim.',
+  in:['Purchase books (Excel / Tally / ERP)','GSTR-2B JSON from the GST portal','e-Invoice (IRN) and e-way bill JSON, where applicable'], out:['Match / mismatch dashboard','List of mismatched and non-filing suppliers (Rule 37A)','Claim-ready ITC for GSTR-3B'],
+  price:[18000,48000,120000], unit:'per year', hot:true},
+ {id:'msefc', ic:'🏛️', n:'MSEFC Claim Desk', pain:'A buyer has held your money for months and won\'t pay.',
+  help:'We prepare the full claim with statutory interest, file it on MSME Samadhaan / ODR, and handle conciliation until you\'re paid.',
+  in:['Udyam certificate','Invoices, POs, delivery proofs','Buyer ledger and correspondence'], out:['Interest calculation (Section 16, MSMED Act)','Complete claim file and online filing','Hearing support and status tracking'],
+  price:[15000,25000,40000], unit:'per claim'},
+ {id:'ageing', ic:'📬', n:'Receivables Ageing Tracker', pain:'Customers pay late, and nobody has a clear, current view of who owes what.',
+  help:'A live ageing tracker in 0–30, 31–45, 46–90 and 90+ day buckets, refreshed every time you upload, with statutory interest worked out on overdue MSME dues.',
+  in:['Sales register / debtor ledger (Excel / Tally / ERP)','Receipts'], out:['Customer-wise ageing dashboard (0–30, 31–45, 46–90, 90+)','Overdue list with days outstanding','Statutory interest working: compound, 3× RBI bank rate'],
+  price:[12000,30000,72000], unit:'per year', hot:true},
+ {id:'msme1', ic:'📑', n:'MSME-1 Half-Yearly Return (Companies)', pain:'Companies must report MSE dues pending beyond 45 days to the ROC twice a year.',
+  help:'We pull the data from your tagged vendors and tracker, prepare MSME-1 and file it for the April–September and October–March periods.',
+  in:['Tagged vendor master','Outstanding dues with reasons for delay'], out:['MSME-1 working and filing (2 returns a year)','Reasons-for-delay register','Filing acknowledgements'],
+  price:[5000,9000,15000], unit:'per year', coOnly:true},
+ {id:'comp', ic:'🗂️', n:'Statutory Compliance Desk', pain:'Missed or late GST, TDS, PF/ESI, Income-tax or ROC filings bring late fees, interest and notices.',
+  help:'We file every return your business needs, matched to your entity and staff size, and reply to GST and Income-tax notices.',
+  in:['Monthly books, sales and purchase data','Payroll register (for PF / ESI / PT)','OTP or DSC access when filing'], out:['Filing calendar and monthly status report','Returns filed with acknowledgements','Notice replies and appeals (quoted per case)'],
+  price:[60000,120000,240000], unit:'per year', dyn:true}
+];
+var ENT_FACTOR = {'Company':1, 'LLP / Firm':0.8, 'Proprietorship':0.6, 'Other':0.8};
+var PAYROLL_ADDON = [12000,24000,48000];
+function compScope(){
+  var e=S.ent, emp=S.emp, L=['GST: GSTR-1, GSTR-3B, GSTR-9 / 9C','TDS / TCS quarterly returns'];
+  L.push(e==='Company'?'ITR-6, tax audit, advance tax': e==='LLP / Firm'?'ITR-5, tax audit, advance tax': e==='Proprietorship'?'ITR-3, tax audit, advance tax':'Income-tax return as applicable');
+  if(e==='Company') L.push('ROC: AOC-4, MGT-7/7A, ADT-1, DIR-3 KYC, DPT-3, MSME-1');
+  if(e==='LLP / Firm') L.push('LLP: Form 8 and Form 11');
+  if(emp==='20 or more') L.push('PF and ESI monthly returns'); else if(emp==='10–19') L.push('ESI monthly returns');
+  L.push('Professional tax'); return L;
+}
+var PROBLEMS = [
+ {ic:'💸', t:'Customers pay us late', d:'Cash stuck in receivables', s:['ageing','msefc']},
+ {ic:'🏛️', t:'A buyer refuses to pay', d:'Dues stuck for months', s:['msefc','ageing']},
+ {ic:'🧾', t:'ITC mismatches or GST notices', d:'2B, e-invoice and books don\'t match', s:['recon','itc180']},
+ {ic:'⏱️', t:'We pay suppliers late', d:'180-day ITC reversal risk', s:['itc180','43b','tag']},
+ {ic:'⚖️', t:'Worried about 43B(h) tax', d:'Disallowance at year-end', s:['43b','tag']},
+ {ic:'📑', t:'Late filings or tax notices', d:'GST, TDS, PF/ESI, IT, ROC', s:['comp']},
+ {ic:'🏢', t:'MSME-1 return (companies)', d:'Half-yearly ROC return', s:['msme1','tag']}
+];
+/* ============================================================ */
+
+var LIVE = (typeof google!=='undefined' && google.script && google.script.run);
+var S = {sel:{}, probs:{}, to:null, tx:null, gs:null, ent:null, emp:null, mode:'self', bill:'annual'};
+var ENTS=['Company','LLP / Firm','Proprietorship','Other'], EMPS=['Below 10','10–19','20 or more'];
+function blocked(s){ return s.coOnly && S.ent && S.ent!=='Company'; }
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function inr(n){return '₹'+Math.round(n).toLocaleString('en-IN')}
+function tier(){ var t=[S.to,S.tx,S.gs].filter(function(x){return x!==null}); return t.length? Math.max.apply(null,t):0 }
+
+function renderProbs(){
+  $('probs').innerHTML = PROBLEMS.map(function(p,i){return '<button class="prob'+(S.probs[i]?' sel':'')+'" data-i="'+i+'"><span class="ic">'+p.ic+'</span><span><b>'+esc(p.t)+'</b><span>'+esc(p.d)+'</span></span></button>'}).join('');
+  $('probs').querySelectorAll('.prob').forEach(function(b){ b.onclick=function(){ var i=+b.dataset.i; S.probs[i]=!S.probs[i];
+    if(S.probs[i]) PROBLEMS[i].s.forEach(function(id){ var sv=SERVICES.filter(function(x){return x.id===id})[0]; if(!blocked(sv)) S.sel[id]=true; });
+    renderProbs(); renderGrid(); renderPlan(); }; });
+}
+function priceOf(s,t){ if(t>=3) return null; var p=s.price[t]; if(s.dyn){ p=p*(ENT_FACTOR[S.ent]||1); if(S.emp&&S.emp!=='Below 10') p+=PAYROLL_ADDON[t]; p=Math.round(p/1000)*1000; } return p; }
+function renderGrid(){
+  var t=tier();
+  $('grid').innerHTML = SERVICES.map(function(s){ var p=priceOf(s,t);
+    var bl=blocked(s); if(bl) S.sel[s.id]=false;
+    return '<div class="svc'+(S.sel[s.id]?' sel':'')+'"'+(bl?' style="opacity:.45"':'')+'>'+(s.hot?'<span class="tagx">Popular</span>':'')+
+      '<div class="hd"><div class="ic">'+s.ic+'</div><div><h3>'+esc(s.n)+'</h3></div></div>'+
+      '<div class="pain">⚠️ '+esc(s.pain)+'</div><p class="help">✅ '+esc(s.help)+'</p>'+(s.dyn&&S.ent?'<div style="font-size:13px;background:#F4F6FA;border-radius:10px;padding:8px 10px;margin-bottom:10px"><b>For your '+esc(S.ent.toLowerCase())+(S.emp?', '+esc(S.emp)+' staff':'')+':</b> '+compScope().map(esc).join(' · ')+'</div>':'')+
+      '<details><summary>What you upload &amp; what you get</summary><b>You upload</b><ul>'+s.in.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul><b>You get</b><ul>'+s.out.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></details>'+
+      '<div class="ft"><div class="from"></div>'+(bl?'<span style="font-size:13px;font-weight:700;color:var(--muted)">Companies only</span>':'<button class="add" data-id="'+s.id+'">'+(S.sel[s.id]?'✓ Added':'+ Add')+'</button>')+'</div></div>';
+  }).join('');
+  $('grid').querySelectorAll('.add').forEach(function(b){ b.onclick=function(){ var id=b.dataset.id; S.sel[id]=!S.sel[id]; renderGrid(); renderPlan(); }; });
+  $('cartN').textContent = Object.keys(S.sel).filter(function(k){return S.sel[k]}).length;
+}
+function renderSize(){
+  ['to','tx','gs'].forEach(function(k){
+    $('sz-'+k).innerHTML = SIZE[k].map(function(o,i){return '<button class="chip'+(S[k]===o.t?' sel':'')+'" data-t="'+o.t+'">'+esc(o.l)+'</button>'}).join('');
+    $('sz-'+k).querySelectorAll('.chip').forEach(function(b){ b.onclick=function(){ S[k]=+b.dataset.t; renderSize(); renderGrid(); renderPlan(); }; });
+  });
+  [['ent',ENTS],['emp',EMPS]].forEach(function(x){ var k=x[0];
+    $('sz-'+k).innerHTML = x[1].map(function(o){return '<button class="chip'+(S[k]===o?' sel':'')+'" data-v="'+esc(o)+'">'+esc(o)+'</button>'}).join('');
+    $('sz-'+k).querySelectorAll('.chip').forEach(function(b){ b.onclick=function(){ S[k]=b.dataset.v; renderSize(); renderGrid(); renderPlan(); }; }); });
+  var t=tier(); $('tierName').textContent=TIERS[t].n; $('tierDesc').textContent=TIERS[t].d;
+}
+function segs(){
+  ['mode'].forEach(function(k){ $(k).querySelectorAll('button').forEach(function(b){ b.onclick=function(){ S[k]=b.dataset.v; $(k).querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)}); renderPlan(); }; }); });
+}
+function calc(){
+  var t=tier(), ids=SERVICES.filter(function(s){return S.sel[s.id]});
+  var mx = S.mode==='managed'?MANAGED_X:1;
+  var lines = ids.map(function(s){ var p=priceOf(s,t); return {s:s, annual: p===null?null: Math.round(p*mx/100)*100}; });
+  var recurring = lines.filter(function(l){return l.s.unit==='per year' && l.annual!==null});
+  var nRec = ids.length;
+  var b = BUNDLE.filter(function(x){return nRec>=x.min})[0];
+  var sub = recurring.reduce(function(a,l){return a+l.annual},0);
+  var disc = b? Math.round(sub*b.p/100):0;
+  var net = sub-disc;
+  return {t:t, lines:lines, sub:sub, disc:disc, b:b, net:net, monthly: Math.round(net*MONTHLY_PREMIUM/12/10)*10, custom: t>=3};
+}
+function renderPlan(){
+  var c=calc();
+  if(!c.lines.length){ $('planTable').innerHTML='<div class="empty">Add apps in step 2 to build your selection.</div>'; $('planNote').textContent=''; return; }
+  var h='<table class="pl"><tr><th>App</th><th>How it runs</th></tr>';
+  c.lines.forEach(function(l){ h+='<tr><td>'+l.s.ic+' '+esc(l.s.n)+'</td><td>'+(S.mode==='managed'?'Managed by our team':'Self-serve app')+'</td></tr>'; });
+  h+='<tr class="tot"><td>'+c.lines.length+' app(s) · '+TIERS[c.t].n+' size</td><td></td></tr></table>';
+  $('planTable').innerHTML=h;
+  $('planNote').textContent='Managed plans include our team doing the uploads, reviews and filings for you. Share your details below and we will call you with a quote.';
+}
+function renderMatrix(){}
+function submitEnq(){
+  var v=function(i){return $(i).value.trim()}, bad=[];
+  var mob=v('e-mobile').replace(/\D/g,'');
+  if(v('e-name').length<2) bad.push('e-name'); if(v('e-company').length<2) bad.push('e-company');
+  if(!/^[6-9]\d{9}$/.test(mob)) bad.push('e-mobile'); if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('e-email'))) bad.push('e-email');
+  ['e-name','e-company','e-mobile','e-email'].forEach(function(i){$(i).classList.toggle('bad',bad.indexOf(i)>-1)});
+  if(bad.length){ $('e-err').textContent='Please check the highlighted fields.'; return; }
+  if(!$('e-consent').checked){ $('e-err').textContent='Please tick the consent box.'; return; }
+  var c=calc(); if(!c.lines.length){ $('e-err').textContent='Please add at least one app in step 2.'; return; }
+  $('e-err').textContent='';
+  var d=new Date(), id='TU-EQ-'+String(d.getFullYear()).slice(2)+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2)+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+  var p={ id:id, name:v('e-name'), company:v('e-company'), mobile:mob, email:v('e-email'), city:v('e-city'), erp:v('e-erp'), note:v('e-note'),
+    problems: PROBLEMS.filter(function(x,i){return S.probs[i]}).map(function(x){return x.t}).join('; '),
+    services: c.lines.map(function(l){return l.s.n}).join('; '), count:c.lines.length,
+    turnover: S.to===null?'':SIZE.to.filter(function(o){return o.t===S.to})[0].l, invoices: S.tx===null?'':SIZE.tx.filter(function(o){return o.t===S.tx})[0].l,
+    gstins: S.gs===null?'':SIZE.gs.filter(function(o){return o.t===S.gs})[0].l, entity:S.ent||'', employees:S.emp||'', tier:TIERS[c.t].n, mode:S.mode==='managed'?'Managed':'Self-serve', billing:S.bill,
+    annualValue: c.custom?'Custom':c.net, discount: c.b? c.b.p+'%':'' };
+  $('e-btn').disabled=true;
+  var done=function(){ $('enqCard').innerHTML='<div class="ok">✅ <b>Thank you, '+esc(p.name)+'!</b><br>Your request <b>'+id+'</b> for '+p.count+' app(s) has been received. Our team will call you on '+mob+' to set up your first upload.'+(LIVE?'':'<br><i>(Preview mode: nothing was saved.)</i>')+'</div>'; };
+  if(!LIVE){ done(); return; }
+  google.script.run.withSuccessHandler(done).withFailureHandler(function(){ $('e-btn').disabled=false; $('e-err').textContent='Could not submit right now. Please try again.'; }).saveEnquiry(p);
+}
+$('brandName').textContent=BRAND.name; $('brandTag').textContent=BRAND.tagline;
+if(!LIVE) $('demo').style.display='block';
+renderProbs(); renderGrid(); renderSize(); segs(); renderPlan();
+</script>
+</body>
+</html>
