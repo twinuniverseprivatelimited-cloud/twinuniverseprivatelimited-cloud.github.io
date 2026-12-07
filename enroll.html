@@ -69,8 +69,7 @@ textarea{min-height:80px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:0 
     <div class="mod"><i>4</i><div><b>E-invoice, e-way bill &amp; ITC</b><span>When they apply, how to generate them, and matching purchases with GSTR-2B.</span></div></div>
     <div class="mod"><i>5</i><div><b>Filing on the GST portal</b><span>Hands-on GSTR-1 / IFF, GSTR-3B, the Invoice Management System and tax payment, step by step.</span></div></div>
     <div class="mod"><i>6</i><div><b>Annual return &amp; reconciliation</b><span>GSTR-9 working, books vs returns, and fixing mismatches before they become notices.</span></div></div>
-    <div class="mod"><i>7</i><div><b>Set up your own practice</b><span>GSTP enrolment, office and software setup, engagement letters, pricing and records.</span></div></div>
-    <div class="mod"><i>8</i><div><b>Your launch plan</b><span>A 90-day plan to sign your first clients, reviewed one-on-one.</span></div></div>
+    <div class="mod"><i>7</i><div><b>Set up your own practice</b><span>GSTP enrolment, office and software setup, engagement letters and pricing.</span></div></div>
   </div>
   <p class="note" style="margin-top:12px">To appear before GST officers for a client you must be an authorised representative, such as an enrolled GST Practitioner. The course guides you through GSTP enrolment and its exam if you are eligible.</p></div>
 
@@ -94,7 +93,7 @@ textarea{min-height:80px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:0 
   <p class="note" style="text-align:center;margin-top:18px" id="contact"></p>
 </main>
 <script>
-var A={name:'TwinUniverse Accounting & GST Training',fee:'',duration:'',start:'',mode:'',seats:'',phone:'+91 95666 06990 / +91 81488 91231',email:'twinuniverseprivatelimited@gmail.com',whatsapp:'+91 95666 06990 / +91 81488 91231'}, score=null;
+var A={name:'TwinUniverse Accounting & GST Training',fee:'',duration:'',start:'',mode:'',seats:'',phone:'+91 81488 91231 / +91 95666 06990',email:'twinuniverseprivatelimited@gmail.com',whatsapp:'+91 81488 91231 / +91 95666 06990'}, score=null;
 var Q=[{q:'A monthly filer’s GSTR-3B for October is normally due on:',o:['11 November','20 November','30 November'],a:1,w:'20th of the next month for monthly filers. Quarterly (QRMP) filers have the 22nd or 24th, depending on the state.'},
  {q:'Your supplier’s invoice is in your books but not in your GSTR-2B. Can you claim the input credit this month?',o:['Yes, the invoice is enough','No, wait until it appears in GSTR-2B','Yes, if you have paid the supplier'],a:1,w:'Section 16(2)(aa): credit only for invoices the supplier has reported, which show in GSTR-2B.'},
  {q:'Your client pays office rent by cheque. The entry in the books is:',o:['Debit Bank, Credit Rent','Debit Rent, Credit Bank','Debit Rent, Credit Cash'],a:1,w:'Rent is an expense, so debit Rent; money leaves the bank, so credit Bank.'}];
@@ -119,7 +118,7 @@ function send(ev){ ev.preventDefault(); var p={name:el('name').value.trim(),mobi
    .withFailureHandler(function(){ el('msg').textContent='Could not save. Please check your connection and try again.'; el('go').disabled=false; }).saveEnrollment(p);
   return false; }
 facts();
-if(window.google&&google.script&&google.script.run){ google.script.run.withSuccessHandler(function(a){ if(a){ A=a; facts(); } }).getAcademy(); }
+if(window.google&&google.script&&google.script.run){ google.script.run.withSuccessHandler(function(a){ if(a){ A=a; A.phone=A.whatsapp='+91 81488 91231 / +91 95666 06990'; facts(); } }).getAcademy(); }
 </script>
 </body>
 </html>
