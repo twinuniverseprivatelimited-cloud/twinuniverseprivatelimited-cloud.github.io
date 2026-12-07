@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+/* Connects this public page to the TwinUniverse Google Apps Script backend (no Google sign-in needed). */
+(function(){var API='https://script.google.com/macros/s/AKfycbzgZrHjp6tar2eMAAhnuwNflvTHAIfHNi-oQueEWxeT-_3GBK5hLrFMbF9H8AS1jnn-/exec';
+function R(ok,fail){return new Proxy({},{get:function(_,n){
+ if(n==='withSuccessHandler')return function(cb){return R(cb,fail)};
+ if(n==='withFailureHandler')return function(cb){return R(ok,cb)};
+ return function(){var a=[].slice.call(arguments);
+  fetch(API,{method:'POST',body:JSON.stringify({fn:n,args:a})}).then(function(r){return r.json()})
+  .then(function(j){if(j&&j.__err){if(fail)fail(new Error(j.__err))}else if(ok)ok(j?j.result:null)})
+  .catch(function(e){if(fail)fail(e)})}}})}
+window.google={script:{run:R(null,null)}};})();
+</script>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0B1F3A;--teal:#0E9F9A;--gold:#F2B705;--ink:#0B1F3A;--muted:#5B6B82;--line:#E3E8F0;--bg:#F5F7FB;--green:#1E9E5A;--red:#C62828;--head:'Manrope',Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+.top{background:var(--navy);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:10px}
+.top b{font-family:var(--head);font-size:18px}.top span{font-size:11px;letter-spacing:1.6px;color:#C9D6E8;display:block}
+.hero{background:var(--navy);color:#fff;padding:26px 18px 34px}
+.hero .kick{color:var(--gold);font-weight:700;font-size:12.5px;letter-spacing:1.8px}
+.hero h1{font-family:var(--head);font-size:34px;line-height:1.08;margin:10px 0 12px;letter-spacing:-.5px}
+.hero p{color:#DCE5F2;margin:0 0 16px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 12px;font-size:13px}
+main{max-width:760px;margin:0 auto;padding:0 14px 40px}
+.card{background:#fff;border-radius:18px;padding:20px 18px;margin-top:16px;box-shadow:0 2px 10px rgba(11,31,58,.06)}
+.card h2{font-family:var(--head);font-size:21px;margin:0 0 4px}.sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;border:0;font:inherit;font-weight:700;font-size:16px;cursor:pointer;background:var(--teal);color:#fff;text-decoration:none}
+.btn.gold{background:var(--gold);color:var(--navy)}.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}.btn:disabled{opacity:.55}
+.q{margin-bottom:16px}.q b{display:block;margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;min-height:46px;padding:10px 14px;margin-bottom:8px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:15px;color:var(--ink);cursor:pointer}
+.opt.ok{border-color:var(--green);background:#E8F6EE}.opt.no{border-color:var(--red);background:#FDECEC}
+.why{font-size:13.5px;color:var(--muted);margin:-2px 0 4px}
+.mods{display:grid;grid-template-columns:1fr;gap:10px}
+.mod{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:12px}
+.mod i{flex:0 0 32px;height:32px;border-radius:10px;background:var(--navy);color:#fff;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center}
+.mod b{display:block}.mod span{font-size:14px;color:var(--muted)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fact{background:var(--bg);border-radius:12px;padding:12px}.fact small{display:block;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.5px}.fact b{font-size:15px}
+label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:12px 0 5px}
+input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;font:inherit;font-size:16px;color:var(--ink);background:#fff}
+textarea{min-height:80px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.note{font-size:13px;color:var(--muted)}.msg{margin-top:12px;font-weight:600}
+.done{text-align:center}.done .id{font-family:var(--head);font-size:26px;font-weight:800;color:var(--teal);margin:6px 0}
+.hide{display:none}
+@media(min-width:640px){.hero{padding:40px 28px 46px}.hero h1{font-size:46px}.mods{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.row2,.facts{grid-template-columns:1fr}}
+</style>
+<title>Accounting &amp; GST Training · Enrol | TwinUniverse</title>
+</head>
+<body>
+<div class="top"><div><b>TwinUniverse</b><span>ACCOUNTING &amp; GST TRAINING</span></div></div>
+<div class="hero"><div class="kick">FOR STUDENTS · PRACTICAL TRAINING</div>
+  <h1>Learn Accounting &amp; GST. Start your own practice.</h1>
+  <p>Bookkeeping, GST basics and hands-on return filing on the GST portal, then step-by-step help to set up your own accounts &amp; GST practice.</p>
+  <div class="chips"><span>Accounting &amp; bookkeeping</span><span>Basics of GST</span><span>Filing on the GST portal</span><span>Your own practice setup</span></div>
+  <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn gold" href="#enrol">Enrol now</a></div>
+</div>
+<main>
+
+  <div class="card"><h2>What you will do</h2><p class="sub">Every module ends with work you do yourself, not just notes.</p><div class="mods">
+    <div class="mod"><i>1</i><div><b>Accounting basics</b><span>Journal, ledgers, cash and bank books, debit and credit rules, with practice sets.</span></div></div>
+    <div class="mod"><i>2</i><div><b>Bookkeeping in Tally / ERP</b><span>Vouchers, bank reconciliation, trial balance, P&amp;L and balance sheet on real (anonymised) books.</span></div></div>
+    <div class="mod"><i>3</i><div><b>Basics of GST</b><span>Supply, registration, HSN/SAC, place of supply, tax invoices and input tax credit rules.</span></div></div>
+    <div class="mod"><i>4</i><div><b>E-invoice, e-way bill &amp; ITC</b><span>When they apply, how to generate them, and matching purchases with GSTR-2B.</span></div></div>
+    <div class="mod"><i>5</i><div><b>Filing on the GST portal</b><span>Hands-on GSTR-1 / IFF, GSTR-3B, the Invoice Management System and tax payment, step by step.</span></div></div>
+    <div class="mod"><i>6</i><div><b>Annual return &amp; reconciliation</b><span>GSTR-9 working, books vs returns, and fixing mismatches before they become notices.</span></div></div>
+    <div class="mod"><i>7</i><div><b>Set up your own practice</b><span>GSTP enrolment, office and software setup, engagement letters, pricing and records.</span></div></div>
+    <div class="mod"><i>8</i><div><b>Your launch plan</b><span>A 90-day plan to sign your first clients, reviewed one-on-one.</span></div></div>
+  </div>
+  <p class="note" style="margin-top:12px">To appear before GST officers for a client you must be an authorised representative, such as an enrolled GST Practitioner. The course guides you through GSTP enrolment and its exam if you are eligible.</p></div>
+
+  <div class="card hide" id="factsCard"><h2>Batch details</h2><div class="facts" id="facts"></div></div>
+
+  <div class="card" id="enrol"><h2>Enrol</h2><p class="sub">Takes a minute. Our team calls you to confirm your seat.</p>
+    <form id="f" onsubmit="return send(event)">
+      <label for="name">Full name *</label><input id="name" required autocomplete="name">
+      <div class="row2"><div><label for="mobile">Mobile (WhatsApp) *</label><input id="mobile" required inputmode="tel" autocomplete="tel" pattern="[0-9+ ]{10,15}"></div><div><label for="email">Email</label><input id="email" type="email" autocomplete="email"></div></div>
+      <div class="row2"><div><label for="college">College / institution</label><input id="college"></div><div><label for="course">Course &amp; year</label><input id="course" placeholder="e.g. B.Com 3rd year"></div></div>
+      <div class="row2"><div><label for="city">City</label><input id="city" autocomplete="address-level2"></div><div><label for="background">You are</label><select id="background"><option>Commerce student</option><option>CA / CMA / CS student</option><option>Law student</option><option>Graduate, looking for work</option><option>Working professional</option><option>Business owner / family business</option><option>Other</option></select></div></div>
+      <label for="goal">Your goal</label><select id="goal"><option>Start my own accounts &amp; GST practice</option><option>Earn part-time while studying</option><option>Get a job in accounts / tax</option><option>Handle my family business compliance</option></select>
+      <div class="row2"><div><label for="batch">Preferred batch</label><select id="batch"><option>Weekend</option><option>Weekday evening</option><option>Online</option><option>Any</option></select></div><div><label for="source">Heard about us from</label><select id="source"><option>PSG alumni meet</option><option>Friend / classmate</option><option>College</option><option>WhatsApp / Instagram</option><option>Other</option></select></div></div>
+      <label for="note">Questions for us</label><textarea id="note"></textarea>
+      <p class="note">We use these details only to contact you about the training.</p>
+      <button class="btn" id="go" type="submit" style="width:100%;margin-top:6px">Enrol now</button>
+      <div class="msg" id="msg" role="status"></div>
+    </form>
+    <div id="done" class="done hide"><div style="font-size:15px">You are registered 🎉</div><div class="id" id="rid"></div><p class="sub">Save this ID. We will call you to confirm your seat.</p><a class="btn gold" id="share" target="_blank" rel="noopener">Invite a friend on WhatsApp</a></div>
+  </div>
+  <p class="note" style="text-align:center;margin-top:18px" id="contact"></p>
+</main>
+<script>
+var A={name:'TwinUniverse Accounting & GST Training',fee:'',duration:'',start:'',mode:'',seats:'',phone:'+91 95666 06990 / +91 81488 91231',email:'twinuniverseprivatelimited@gmail.com',whatsapp:'+91 95666 06990 / +91 81488 91231'}, score=null;
+var Q=[{q:'A monthly filer’s GSTR-3B for October is normally due on:',o:['11 November','20 November','30 November'],a:1,w:'20th of the next month for monthly filers. Quarterly (QRMP) filers have the 22nd or 24th, depending on the state.'},
+ {q:'Your supplier’s invoice is in your books but not in your GSTR-2B. Can you claim the input credit this month?',o:['Yes, the invoice is enough','No, wait until it appears in GSTR-2B','Yes, if you have paid the supplier'],a:1,w:'Section 16(2)(aa): credit only for invoices the supplier has reported, which show in GSTR-2B.'},
+ {q:'Your client pays office rent by cheque. The entry in the books is:',o:['Debit Bank, Credit Rent','Debit Rent, Credit Bank','Debit Rent, Credit Cash'],a:1,w:'Rent is an expense, so debit Rent; money leaves the bank, so credit Bank.'}];
+function el(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function quiz(){ var got=0,ans=0; el('qz').innerHTML=Q.map(function(x,i){return '<div class="q"><b>'+(i+1)+'. '+x.q+'</b>'+x.o.map(function(o,j){return '<button type="button" class="opt" data-q="'+i+'" data-j="'+j+'">'+o+'</button>'}).join('')+'<div class="why hide" id="w'+i+'"></div></div>'}).join('');
+  el('qz').querySelectorAll('.opt').forEach(function(b){ b.onclick=function(){ var i=+b.dataset.q,j=+b.dataset.j; if(el('w'+i).dataset.done) return; el('w'+i).dataset.done=1; ans++;
+    el('qz').querySelectorAll('.opt[data-q="'+i+'"]').forEach(function(x){ if(+x.dataset.j===Q[i].a) x.classList.add('ok'); else if(x===b) x.classList.add('no'); });
+    if(j===Q[i].a) got++; el('w'+i).textContent=(j===Q[i].a?'Correct. ':'Not quite. ')+Q[i].w; el('w'+i).classList.remove('hide');
+    if(ans===Q.length){ score=got; el('qres').innerHTML='You scored <b>'+got+'/3</b>. '+(got===3?'Strong start. The course turns this into client-ready skill.':'This is exactly what the course makes second nature.')+' <a href="#enrol">Enrol below →</a>'; } }; }); }
+function facts(){ var F=[['NEXT BATCH',A.start],['DURATION',A.duration],['MODE',A.mode],['FEE',A.fee],['SEATS',A.seats]].filter(function(f){return f[1]});
+  el('factsCard').classList.toggle('hide',!F.length);
+  el('facts').innerHTML=F.map(function(f){return '<div class="fact"><small>'+f[0]+'</small><b>'+esc(f[1])+'</b></div>'}).join('');
+  el('contact').innerHTML='Questions? Call or WhatsApp '+esc(A.whatsapp||A.phone)+' · '+esc(A.email); }
+function send(ev){ ev.preventDefault(); var p={name:el('name').value.trim(),mobile:el('mobile').value.trim(),email:el('email').value.trim(),college:el('college').value.trim(),course:el('course').value.trim(),city:el('city').value.trim(),background:el('background').value,goal:el('goal').value,batch:el('batch').value,source:el('source').value,note:el('note').value.trim(),quiz:score};
+  if(!p.name||!/^[0-9+ ]{10,15}$/.test(p.mobile)){ el('msg').textContent='Please enter your name and a valid mobile number.'; return false; }
+  el('go').disabled=true; el('msg').textContent='Saving…';
+  if(!(window.google&&google.script&&google.script.run)){ el('msg').textContent='Preview only: enrolments save when this page runs from the live link.'; el('go').disabled=false; return false; }
+  google.script.run.withSuccessHandler(function(r){ if(!r||!r.ok){ el('msg').textContent=(r&&r.error)||'Could not save. Please try again.'; el('go').disabled=false; return; }
+    el('f').classList.add('hide'); el('done').classList.remove('hide'); el('rid').textContent=r.id;
+    el('share').href='https://wa.me/?text='+encodeURIComponent('I just enrolled in the '+A.name+' to learn GST practically and start my own practice. Join me: '+(A.url||'')); })
+   .withFailureHandler(function(){ el('msg').textContent='Could not save. Please check your connection and try again.'; el('go').disabled=false; }).saveEnrollment(p);
+  return false; }
+facts();
+if(window.google&&google.script&&google.script.run){ google.script.run.withSuccessHandler(function(a){ if(a){ A=a; facts(); } }).getAcademy(); }
+</script>
+</body>
+</html>
