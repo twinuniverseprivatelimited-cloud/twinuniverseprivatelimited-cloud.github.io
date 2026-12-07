@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TwinUniverse</title>
+<script>
+(function(){
+  var p = (location.pathname + location.search + location.hash).toLowerCase();
+  var base = 'https://twinuniverseprivatelimited-cloud.github.io/';
+  var to = base;
+  if (p.indexOf('enrol') > -1 || p.indexOf('student') > -1 || p.indexOf('academy') > -1 || p.indexOf('gst') > -1 || p.indexOf('train') > -1) to = base + 'enroll.html';
+  else if (p.indexOf('serv') > -1 || p.indexOf('plan') > -1 || p.indexOf('price') > -1) to = base + 'services.html';
+  location.replace(to);
+})();
+</script>
+</head>
+<body style="font-family:Arial,sans-serif;padding:24px;color:#0B1F3A">
+<p>Opening TwinUniverse…</p>
+<p><a href="https://twinuniverseprivatelimited-cloud.github.io/">Health Check</a> · <a href="https://twinuniverseprivatelimited-cloud.github.io/enroll.html">Student enrolment</a> · <a href="https://twinuniverseprivatelimited-cloud.github.io/services.html">Services</a></p>
+</body>
+</html>
